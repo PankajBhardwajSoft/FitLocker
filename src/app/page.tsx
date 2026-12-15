@@ -1,4 +1,5 @@
 import HeroVisual from "@/components/HeroVisual";
+import Link from "next/link";
 import TiltCard from "@/components/TiltCard";
 
 const categories = [
@@ -38,13 +39,13 @@ export default function Home() {
               no surprise fees.
             </p>
             <div className="mt-10 flex flex-wrap items-center gap-6">
-              <a
-                href="#categories"
+              <Link
+                href="/shop"
                 className="group inline-flex items-center gap-3 bg-graphite px-7 py-4 text-sm font-semibold uppercase tracking-widest text-chalk transition hover:bg-signal hover:text-graphite"
               >
                 Shop equipment
                 <span aria-hidden className="transition group-hover:translate-x-1">→</span>
-              </a>
+              </Link>
               <span className="text-sm text-graphite/55">25+ products · 4 categories</span>
             </div>
           </div>
@@ -79,16 +80,17 @@ export default function Home() {
         <div className="mb-10 flex items-end justify-between gap-6">
           <h2 className="font-display text-5xl font-black uppercase leading-none lg:text-7xl">Shop by category</h2>
           <p className="hidden max-w-xs text-sm text-graphite/60 md:block">
-            The full catalogue opens with the product database. Every item shows its weight and material.
+            Every item shows its weight and material, and weights come in kg sizes with their own price.
           </p>
         </div>
         <div className="grid auto-rows-[15rem] gap-4 lg:grid-cols-12">
           {categories.map((c) => (
-            <TiltCard key={c.name} className={`${c.span} ${c.tone} overflow-hidden`}>
+            <Link key={c.name} href={`/shop?category=${c.name.toLowerCase()}`} className={`${c.span} block`}>
+            <TiltCard className={`${c.tone} h-full overflow-hidden`}>
               <div className="flex h-full flex-col justify-between p-7 [transform:translateZ(30px)]">
                 <div className="flex items-start justify-between text-xs font-semibold uppercase tracking-widest opacity-70">
                   <span>{c.count}</span>
-                  <span>Soon</span>
+                  <span aria-hidden>→</span>
                 </div>
                 <div>
                   <p className="mb-2 text-sm opacity-70">{c.note}</p>
@@ -102,6 +104,7 @@ export default function Home() {
                 className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 [background:radial-gradient(400px_circle_at_var(--gx,50%)_var(--gy,50%),rgba(255,255,255,0.18),transparent_60%)] [.tilt:hover_&]:opacity-100"
               />
             </TiltCard>
+            </Link>
           ))}
         </div>
       </section>
