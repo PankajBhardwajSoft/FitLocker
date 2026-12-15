@@ -1,16 +1,36 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-ink: #0f1112;
-  --color-coal: #181b1d;
-  --color-steel: #2a2f33;
-  --color-chalk: #f3f4f1;
-  --color-lime: #c6ff3d;
-  --font-sans: var(--font-inter);
-  --font-display: var(--font-oswald);
+  --color-chalk: #f4f1ea;
+  --color-bone: #e8e3d8;
+  --color-graphite: #1d1f20;
+  --color-iron: #3a3d3f;
+  --color-signal: #ff5a1f;
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display-face);
 }
 
 body {
-  background: var(--color-ink);
-  color: var(--color-chalk);
+  background: var(--color-chalk);
+  color: var(--color-graphite);
+}
+
+/* Infinite ticker */
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.ticker-track { animation: ticker 28s linear infinite; }
+
+/* CSS-only 3D dumbbell (phones, reduced motion, no WebGL) */
+@keyframes spin-y {
+  from { transform: rotateX(-14deg) rotateY(0deg); }
+  to { transform: rotateX(-14deg) rotateY(360deg); }
+}
+.css-bell { transform-style: preserve-3d; animation: spin-y 14s linear infinite; }
+.css-bell > * { transform-style: preserve-3d; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track, .css-bell { animation: none; }
+  .tilt { transform: none !important; }
 }

@@ -1,75 +1,128 @@
+import HeroVisual from "@/components/HeroVisual";
+import TiltCard from "@/components/TiltCard";
+
 const categories = [
-  { name: "Weights", blurb: "Dumbbells, kettlebells and plates in 2, 5 and 10 kg.", icon: "M4 10v4M7 8v8M17 8v8M20 10v4M7 12h10" },
-  { name: "Mats", blurb: "Yoga, exercise and floor-protection mats.", icon: "M4 7h16v10H4zM4 12h16" },
-  { name: "Machines", blurb: "Treadmills, bikes, benches and racks.", icon: "M5 20V8l7-4 7 4v12M9 20v-6h6v6" },
-  { name: "Bands", blurb: "Resistance bands and tubes for every level.", icon: "M6 12a6 4 0 1 0 12 0a6 4 0 1 0-12 0" },
+  { name: "Weights", count: "Dumbbells · Kettlebells · Plates", note: "2 / 5 / 10 kg", span: "lg:col-span-7 lg:row-span-2", tone: "bg-graphite text-chalk", big: true },
+  { name: "Machines", count: "Treadmills · Bikes · Benches", note: "Heavy delivery Rs 199", span: "lg:col-span-5", tone: "bg-signal text-graphite" },
+  { name: "Mats", count: "Yoga · Exercise · Flooring", note: "TPE · PVC · Rubber", span: "lg:col-span-3", tone: "bg-bone text-graphite" },
+  { name: "Bands", count: "Loop · Tube · Mini", note: "Light to extra heavy", span: "lg:col-span-2", tone: "bg-white text-graphite" },
 ];
 
-const promises = [
-  { title: "Pick your weight", body: "Every weight comes in sizes like 2, 5 and 10 kg, each with its own price and stock." },
-  { title: "Know what it's made of", body: "Every product lists its weight and material: cast iron, rubber, TPE and more." },
-  { title: "Honest delivery", body: "Free delivery, or a flat Rs 199 when your order has an item over 20 kg." },
-  { title: "Safe demo checkout", body: "Checkout uses a simulated payment, so you can try the full journey for free." },
+const ticker = ["2 kg", "5 kg", "10 kg", "Cast iron", "Rubber", "TPE", "Steel", "Neoprene", "Latex"];
+
+const specs = [
+  { n: "01", title: "Choose the exact weight", body: "Every weight comes in sizes like 2, 5 and 10 kg, each with its own price and its own stock count." },
+  { n: "02", title: "Know the material", body: "Cast iron, rubber, TPE or steel. Every product lists its weight and what it's made of, before you buy." },
+  { n: "03", title: "Delivery you can predict", body: "Free delivery. Orders with an item over 20 kg add a flat Rs 199, shown in your cart before checkout." },
 ];
 
 export default function Home() {
   return (
     <>
-      <section className="relative overflow-hidden">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -right-32 -top-32 h-[28rem] w-[28rem] rounded-full bg-lime/10 blur-3xl"
-        />
-        <div className="mx-auto max-w-6xl px-4 py-20 sm:py-28">
-          <p className="mb-4 text-sm font-semibold uppercase tracking-[0.2em] text-lime">
-            Home & gym equipment
-          </p>
-          <h1 className="font-display text-5xl font-bold uppercase leading-none sm:text-7xl">
-            Build your
-            <br />
-            home gym.
-          </h1>
-          <p className="mt-6 max-w-xl text-lg text-chalk/70">
-            Weights, mats, machines and bands, with clear prices for every size and no surprises at
-            checkout.
-          </p>
-          <a
-            href="#categories"
-            className="mt-10 inline-block rounded-full bg-lime px-8 py-3 font-display text-lg font-semibold uppercase tracking-wide text-ink transition hover:brightness-110"
-          >
-            Shop equipment
-          </a>
-        </div>
-      </section>
-
-      <section id="categories" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-12">
-        <h2 className="font-display text-3xl font-bold uppercase">Shop by category</h2>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {categories.map((c) => (
-            <div
-              key={c.name}
-              className="group rounded-2xl border border-steel bg-coal p-6 transition hover:border-lime"
+      {/* HERO */}
+      <section className="relative overflow-hidden border-b border-graphite/10">
+        <div className="mx-auto grid max-w-7xl items-center gap-6 px-5 pb-10 pt-12 lg:grid-cols-12 lg:px-8 lg:pb-16 lg:pt-16">
+          <div className="lg:col-span-6">
+            <p className="mb-6 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.25em] text-graphite/60">
+              <span className="h-px w-10 bg-signal" /> Equipment for home & gym
+            </p>
+            <h1 className="font-display text-[clamp(3.5rem,9vw,8.5rem)] font-black uppercase leading-[0.85] tracking-tight">
+              Lift
+              <br />
+              heavier
+              <br />
+              <span className="text-signal">at home.</span>
+            </h1>
+            <p className="mt-8 max-w-md text-lg leading-relaxed text-graphite/70">
+              Weights, mats, machines and bands, sized to the kilo and priced per variant. No guesswork,
+              no surprise fees.
+            </p>
+            <div className="mt-10 flex flex-wrap items-center gap-6">
+              <a
+                href="#categories"
+                className="group inline-flex items-center gap-3 bg-graphite px-7 py-4 text-sm font-semibold uppercase tracking-widest text-chalk transition hover:bg-signal hover:text-graphite"
+              >
+                Shop equipment
+                <span aria-hidden className="transition group-hover:translate-x-1">→</span>
+              </a>
+              <span className="text-sm text-graphite/55">25+ products · 4 categories</span>
+            </div>
+          </div>
+          <div className="relative lg:col-span-6">
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-0 -z-0 flex select-none items-center justify-center font-display text-[16rem] font-black leading-none text-graphite/[0.04] lg:text-[22rem]"
             >
-              <svg aria-hidden viewBox="0 0 24 24" className="h-10 w-10 fill-none stroke-lime stroke-2">
-                <path d={c.icon} strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              <h3 className="mt-4 font-display text-2xl font-semibold uppercase">{c.name}</h3>
-              <p className="mt-1 text-sm text-chalk/60">{c.blurb}</p>
-              <p className="mt-4 text-xs uppercase tracking-widest text-chalk/40">Coming soon</p>
-            </div>
+              10
+            </span>
+            <HeroVisual />
+            <p className="absolute bottom-2 right-0 hidden text-xs uppercase tracking-widest text-graphite/40 lg:block">
+              Drag to rotate
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* TICKER */}
+      <div className="overflow-hidden border-b border-graphite/10 bg-graphite py-4 text-chalk" aria-hidden>
+        <div className="ticker-track flex w-max gap-10 whitespace-nowrap font-display text-2xl font-extrabold uppercase">
+          {[...ticker, ...ticker].map((t, i) => (
+            <span key={i} className="flex items-center gap-10">
+              {t} <span className="text-signal">✕</span>
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* CATEGORIES */}
+      <section id="categories" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-20 lg:px-8">
+        <div className="mb-10 flex items-end justify-between gap-6">
+          <h2 className="font-display text-5xl font-black uppercase leading-none lg:text-7xl">Shop by category</h2>
+          <p className="hidden max-w-xs text-sm text-graphite/60 md:block">
+            The full catalogue opens with the product database. Every item shows its weight and material.
+          </p>
+        </div>
+        <div className="grid auto-rows-[15rem] gap-4 lg:grid-cols-12">
+          {categories.map((c) => (
+            <TiltCard key={c.name} className={`${c.span} ${c.tone} overflow-hidden`}>
+              <div className="flex h-full flex-col justify-between p-7 [transform:translateZ(30px)]">
+                <div className="flex items-start justify-between text-xs font-semibold uppercase tracking-widest opacity-70">
+                  <span>{c.count}</span>
+                  <span>Soon</span>
+                </div>
+                <div>
+                  <p className="mb-2 text-sm opacity-70">{c.note}</p>
+                  <h3 className={`font-display font-black uppercase leading-none ${c.big ? "text-7xl lg:text-9xl" : "text-5xl"}`}>
+                    {c.name}
+                  </h3>
+                </div>
+              </div>
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 [background:radial-gradient(400px_circle_at_var(--gx,50%)_var(--gy,50%),rgba(255,255,255,0.18),transparent_60%)] [.tilt:hover_&]:opacity-100"
+              />
+            </TiltCard>
           ))}
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-12">
-        <h2 className="font-display text-3xl font-bold uppercase">Why FitLocker</h2>
-        <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {promises.map((p) => (
-            <div key={p.title} className="border-l-2 border-lime pl-4">
-              <h3 className="font-semibold">{p.title}</h3>
-              <p className="mt-1 text-sm text-chalk/60">{p.body}</p>
-            </div>
-          ))}
+      {/* SPECS */}
+      <section className="border-t border-graphite/10 bg-bone/60">
+        <div className="mx-auto grid max-w-7xl gap-12 px-5 py-20 lg:grid-cols-12 lg:px-8">
+          <h2 className="font-display text-5xl font-black uppercase leading-[0.9] lg:col-span-4">
+            Bought by the
+            <br />
+            <span className="text-signal">spec sheet.</span>
+          </h2>
+          <div className="grid gap-10 sm:grid-cols-3 lg:col-span-8">
+            {specs.map((s) => (
+              <div key={s.n} className="border-t-2 border-graphite pt-5">
+                <p className="font-display text-4xl font-black text-signal">{s.n}</p>
+                <h3 className="mt-3 text-lg font-semibold">{s.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-graphite/65">{s.body}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
     </>

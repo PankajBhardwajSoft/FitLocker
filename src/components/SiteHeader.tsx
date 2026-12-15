@@ -3,44 +3,38 @@ import Link from "next/link";
 // Search, Log in and Cart are placeholders until steps 5, 6 and 8 wire them up.
 export default function SiteHeader() {
   return (
-    <header className="sticky top-0 z-20 border-b border-steel bg-ink/90 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
-        <Link href="/" className="font-display text-2xl font-bold uppercase tracking-wide">
-          Fit<span className="text-lime">Locker</span>
+    <header className="sticky top-0 z-30 border-b border-graphite/10 bg-chalk/85 backdrop-blur-md">
+      <div className="mx-auto flex max-w-7xl items-center gap-6 px-5 py-4 lg:px-8">
+        <Link href="/" className="flex items-center gap-2 font-display text-2xl font-black uppercase tracking-tight">
+          <span aria-hidden className="grid h-7 w-7 place-items-center rounded-sm bg-graphite text-sm text-chalk">F</span>
+          FitLocker
         </Link>
 
-        <div className="hidden flex-1 sm:block">
+        <nav className="hidden gap-6 text-sm font-medium text-graphite/70 lg:flex">
+          {["Weights", "Mats", "Machines", "Bands"].map((c) => (
+            <span key={c} aria-disabled="true" title="Catalogue coming soon">{c}</span>
+          ))}
+        </nav>
+
+        <div className="ml-auto hidden flex-1 justify-end md:flex">
           <input
             type="search"
             disabled
-            placeholder="Search dumbbells, mats, bands…"
+            placeholder="Search equipment"
             title="Search arrives with the product catalogue"
-            className="w-full max-w-md rounded-full border border-steel bg-coal px-4 py-2 text-sm placeholder:text-chalk/40 disabled:cursor-not-allowed"
+            className="w-full max-w-xs border-b border-graphite/25 bg-transparent py-1.5 text-sm placeholder:text-graphite/45 disabled:cursor-not-allowed"
           />
         </div>
 
-        <nav className="ml-auto flex items-center gap-2 text-sm">
-          <span
-            aria-disabled="true"
-            className="rounded-full px-3 py-2 text-chalk/60"
-            title="Accounts arrive in the next step"
-          >
+        <div className="ml-auto flex items-center gap-4 text-sm font-medium md:ml-0">
+          <span aria-disabled="true" className="text-graphite/60" title="Accounts arrive in the next step">
             Log in
           </span>
-          <span
-            aria-disabled="true"
-            className="flex items-center gap-2 rounded-full border border-steel px-3 py-2"
-            title="Cart arrives with accounts"
-          >
-            <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-current stroke-2">
-              <path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6" />
-              <circle cx="10" cy="20" r="1" />
-              <circle cx="17" cy="20" r="1" />
-            </svg>
+          <span aria-disabled="true" className="flex items-center gap-2" title="Cart arrives with accounts">
             Cart
-            <span className="rounded-full bg-lime px-1.5 text-xs font-bold text-ink">0</span>
+            <span className="grid h-5 min-w-5 place-items-center rounded-full bg-graphite px-1 text-[11px] font-bold text-chalk">0</span>
           </span>
-        </nav>
+        </div>
       </div>
     </header>
   );
