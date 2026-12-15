@@ -2,7 +2,7 @@
 
 Online store for home and gym fitness equipment. LEAP AI Residency, Evaluation 1.
 
-- **Live URL:** _coming soon_
+- **Live URL:** https://fit-locker-xi.vercel.app/
 - **Tech stack:** Next.js (App Router, TypeScript), Tailwind CSS, Vercel
 - **Database:** Supabase (Postgres + Auth)
 - **Plan:** [PLAN.md](PLAN.md) · **Rules for Claude:** [CLAUDE.md](CLAUDE.md) · **Tables:** [SCHEMA.md](SCHEMA.md) · **Logs:** [logs/](logs/)
