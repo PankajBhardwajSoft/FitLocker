@@ -1,69 +1,77 @@
-import Image from "next/image";
+const categories = [
+  { name: "Weights", blurb: "Dumbbells, kettlebells and plates in 2, 5 and 10 kg.", icon: "M4 10v4M7 8v8M17 8v8M20 10v4M7 12h10" },
+  { name: "Mats", blurb: "Yoga, exercise and floor-protection mats.", icon: "M4 7h16v10H4zM4 12h16" },
+  { name: "Machines", blurb: "Treadmills, bikes, benches and racks.", icon: "M5 20V8l7-4 7 4v12M9 20v-6h6v6" },
+  { name: "Bands", blurb: "Resistance bands and tubes for every level.", icon: "M6 12a6 4 0 1 0 12 0a6 4 0 1 0-12 0" },
+];
+
+const promises = [
+  { title: "Pick your weight", body: "Every weight comes in sizes like 2, 5 and 10 kg, each with its own price and stock." },
+  { title: "Know what it's made of", body: "Every product lists its weight and material: cast iron, rubber, TPE and more." },
+  { title: "Honest delivery", body: "Free delivery, or a flat Rs 199 when your order has an item over 20 kg." },
+  { title: "Safe demo checkout", body: "Checkout uses a simulated payment, so you can try the full journey for free." },
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <>
+      <section className="relative overflow-hidden">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -right-32 -top-32 h-[28rem] w-[28rem] rounded-full bg-lime/10 blur-3xl"
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+        <div className="mx-auto max-w-6xl px-4 py-20 sm:py-28">
+          <p className="mb-4 text-sm font-semibold uppercase tracking-[0.2em] text-lime">
+            Home & gym equipment
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
+          <h1 className="font-display text-5xl font-bold uppercase leading-none sm:text-7xl">
+            Build your
+            <br />
+            home gym.
+          </h1>
+          <p className="mt-6 max-w-xl text-lg text-chalk/70">
+            Weights, mats, machines and bands, with clear prices for every size and no surprises at
+            checkout.
+          </p>
           <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            href="#categories"
+            className="mt-10 inline-block rounded-full bg-lime px-8 py-3 font-display text-lg font-semibold uppercase tracking-wide text-ink transition hover:brightness-110"
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
+            Shop equipment
           </a>
         </div>
-      </main>
-    </div>
+      </section>
+
+      <section id="categories" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-12">
+        <h2 className="font-display text-3xl font-bold uppercase">Shop by category</h2>
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {categories.map((c) => (
+            <div
+              key={c.name}
+              className="group rounded-2xl border border-steel bg-coal p-6 transition hover:border-lime"
+            >
+              <svg aria-hidden viewBox="0 0 24 24" className="h-10 w-10 fill-none stroke-lime stroke-2">
+                <path d={c.icon} strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <h3 className="mt-4 font-display text-2xl font-semibold uppercase">{c.name}</h3>
+              <p className="mt-1 text-sm text-chalk/60">{c.blurb}</p>
+              <p className="mt-4 text-xs uppercase tracking-widest text-chalk/40">Coming soon</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 py-12">
+        <h2 className="font-display text-3xl font-bold uppercase">Why FitLocker</h2>
+        <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {promises.map((p) => (
+            <div key={p.title} className="border-l-2 border-lime pl-4">
+              <h3 className="font-semibold">{p.title}</h3>
+              <p className="mt-1 text-sm text-chalk/60">{p.body}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    </>
   );
 }
