@@ -1,4 +1,5 @@
-import HeroVisual from "@/components/HeroVisual";
+import ScrollStory from "@/components/ScrollStory";
+import StoryWithPrices from "@/components/StoryWithPrices";
 import Link from "next/link";
 import { Suspense } from "react";
 import TiltCard from "@/components/TiltCard";
@@ -26,49 +27,10 @@ const specs = [
 export default function Home() {
   return (
     <>
-      {/* HERO */}
-      <section className="relative overflow-hidden border-b border-graphite/10">
-        <div className="mx-auto grid max-w-7xl items-center gap-6 px-5 pb-10 pt-12 lg:grid-cols-12 lg:px-8 lg:pb-16 lg:pt-16">
-          <div className="lg:col-span-6">
-            <p className="mb-6 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.25em] text-graphite/60">
-              <span className="h-px w-10 bg-signal" /> Equipment for home & gym
-            </p>
-            <h1 className="font-display text-[clamp(3.5rem,9vw,8.5rem)] font-black uppercase leading-[0.85] tracking-tight">
-              Lift
-              <br />
-              heavier
-              <br />
-              <span className="text-signal">at home.</span>
-            </h1>
-            <p className="mt-8 max-w-md text-lg leading-relaxed text-graphite/70">
-              Weights, mats, machines and bands, sized to the kilo and priced per variant. No guesswork,
-              no surprise fees.
-            </p>
-            <div className="mt-10 flex flex-wrap items-center gap-6">
-              <Link
-                href="/shop"
-                className="group inline-flex items-center gap-3 bg-graphite px-7 py-4 text-sm font-semibold uppercase tracking-widest text-chalk transition hover:bg-signal hover:text-graphite"
-              >
-                Shop equipment
-                <span aria-hidden className="transition group-hover:translate-x-1">→</span>
-              </Link>
-              <span className="text-sm text-graphite/55">28 products · 4 categories</span>
-            </div>
-          </div>
-          <div className="relative lg:col-span-6">
-            <span
-              aria-hidden
-              className="pointer-events-none absolute inset-0 -z-0 flex select-none items-center justify-center font-display text-[16rem] font-black leading-none text-graphite/[0.04] lg:text-[22rem]"
-            >
-              10
-            </span>
-            <HeroVisual />
-            <p className="absolute bottom-2 right-0 hidden text-xs uppercase tracking-widest text-graphite/40 lg:block">
-              Drag to rotate
-            </p>
-          </div>
-        </div>
-      </section>
+      {/* GATE + WORKOUT STORY */}
+      <Suspense fallback={<ScrollStory />}>
+        <StoryWithPrices />
+      </Suspense>
 
       {/* TICKER */}
       <div className="overflow-hidden border-b border-graphite/10 bg-graphite py-4 text-chalk" aria-hidden>
@@ -82,7 +44,7 @@ export default function Home() {
       </div>
 
       {/* CATEGORIES */}
-      <section id="categories" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-20 lg:px-8">
+      <section id="products" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-20 lg:px-8">
         <div className="mb-10 flex items-end justify-between gap-6">
           <h2 className="font-display text-5xl font-black uppercase leading-none lg:text-7xl">Shop by category</h2>
           <p className="hidden max-w-xs text-sm text-graphite/60 md:block">
