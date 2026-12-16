@@ -15,6 +15,9 @@ _To be filled in as features land._
 |---|----------------|--------|
 | _to be filled in_ | | |
 
+## Product photos
+All 28 product photos in `public/products/` are AI-generated (made with Figma AI), so no real brand or copyrighted photo is used. Each product row stores `image_credit = 'AI-generated product image'`.
+
 ## Run locally
 ```bash
 npm install
