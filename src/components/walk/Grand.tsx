@@ -6,6 +6,7 @@ import * as THREE from "three";
 import type { Mats } from "./GymScene";
 import { STATION } from "./timeline";
 import { useTextTexture } from "./textures";
+import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 
 // The grand entrance and the room around the four stations. All built from three.js shapes.
 
@@ -25,13 +26,13 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number) {
   return lines;
 }
 
-function Motto({ n, kicker, line, position, rotY }: { n: string; kicker: string; line: string; position: [number, number, number]; rotY: number }) {
+function Motto({ n, kicker, line, position, rotY, dark = false }: { n: string; kicker: string; line: string; position: [number, number, number]; rotY: number; dark?: boolean }) {
   const tex = useTextTexture(1024, 512, (ctx, font) => {
     ctx.clearRect(0, 0, 1024, 512);
     ctx.fillStyle = "#ff5a1f";
     ctx.font = `800 64px ${font}`;
     ctx.fillText(`${n} · ${kicker.toUpperCase()}`, 16, 76);
-    ctx.fillStyle = "#f4f1ea";
+    ctx.fillStyle = dark ? "#1d1f20" : "#f4f1ea";
     ctx.font = `900 170px ${font}`;
     wrap(ctx, line.toUpperCase(), 1000).forEach((l, i) => ctx.fillText(l, 10, 250 + i * 160));
   });
@@ -39,90 +40,51 @@ function Motto({ n, kicker, line, position, rotY }: { n: string; kicker: string;
   return (
     <mesh position={position} rotation={[0, rotY, 0]}>
       <planeGeometry args={[3.2, 1.6]} />
-      <meshStandardMaterial map={tex} transparent roughness={0.8} emissive="#ffffff" emissiveMap={tex} emissiveIntensity={0.25} />
+      <meshStandardMaterial map={tex} transparent roughness={0.8} />
     </mesh>
   );
 }
 
-function Mirror({ m, position, rotY }: { m: Mats; position: [number, number, number]; rotY: number }) {
-  const [w, h] = [2.6, 2.6];
+// A full-length real mirror (it reflects the room) on part of a wall.
+function MirrorWall({ m, x, z0, z1 }: { m: Mats; x: number; z0: number; z1: number }) {
+  const len = z0 - z1;
+  const mirror = useMemo(() => {
+    const r = new Reflector(new THREE.PlaneGeometry(len, 2.3), { textureWidth: 1024, textureHeight: 512, color: 0xb8bcc0, clipBias: 0.003 });
+    r.rotation.y = x > 0 ? -Math.PI / 2 : Math.PI / 2;
+    r.position.set(x - Math.sign(x) * 0.02, 1.45, (z0 + z1) / 2);
+    return r;
+  }, [len, x, z0, z1]);
+  const zc = (z0 + z1) / 2;
+  const fx = x - Math.sign(x) * 0.04;
   return (
-    <group position={position} rotation={[0, rotY, 0]}>
-      <mesh material={m.mirror}>
-        <planeGeometry args={[w, h]} />
-      </mesh>
-      {[[0, h / 2, w + 0.1, 0.05], [0, -h / 2, w + 0.1, 0.05], [-w / 2, 0, 0.05, h], [w / 2, 0, 0.05, h]].map(([x, y, bw, bh], i) => (
-        <mesh key={i} material={m.copper} position={[x, y, 0.02]}>
-          <boxGeometry args={[bw, bh, 0.04]} />
+    <group>
+      <primitive object={mirror} />
+      {[0.28, 2.62].map((y) => (
+        <mesh key={y} material={m.steel} position={[fx, y, zc]}>
+          <boxGeometry args={[0.04, 0.05, len + 0.05]} />
         </mesh>
       ))}
     </group>
   );
 }
 
-function Chandelier({ m, z }: { m: Mats; z: number }) {
-  const bulbs = Array.from({ length: 10 }, (_, i) => (i / 10) * Math.PI * 2);
-  return (
-    <group position={[0, ROOM_H - 0.75, z]}>
-      <mesh material={m.copper} position={[0, 0.4, 0]}>
-        <cylinderGeometry args={[0.012, 0.012, 0.8, 8]} />
-      </mesh>
-      <mesh material={m.copper} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[0.55, 0.02, 8, 48]} />
-      </mesh>
-      <mesh material={m.copper} position={[0, -0.18, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[0.32, 0.016, 8, 40]} />
-      </mesh>
-      {bulbs.map((a) => (
-        <mesh key={a} material={m.glow} position={[Math.cos(a) * 0.55, 0.06, Math.sin(a) * 0.55]}>
-          <sphereGeometry args={[0.045, 10, 8]} />
-        </mesh>
-      ))}
-      <pointLight intensity={7} distance={10} decay={1.5} color="#ffd29a" />
-    </group>
-  );
+function canvasTexture(w: number, h: number, draw: (ctx: CanvasRenderingContext2D) => void, repeat: [number, number]) {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  draw(c.getContext("2d")!);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(...repeat);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
 }
 
-function Floor() {
-  const tex = useMemo(() => {
-    const c = document.createElement("canvas");
-    c.width = c.height = 512;
-    const ctx = c.getContext("2d")!;
-    ctx.fillStyle = "#1d1e20";
-    ctx.fillRect(0, 0, 512, 512);
-    // faint marble veins, fixed pattern so every load looks the same
-    const st = { seed: 11 };
-    const rnd = () => (st.seed = (st.seed * 16807) % 2147483647) / 2147483647;
-    ctx.lineWidth = 1.5;
-    for (let i = 0; i < 14; i++) {
-      ctx.strokeStyle = `rgba(255,255,255,${0.03 + rnd() * 0.05})`;
-      ctx.beginPath();
-      let x = rnd() * 512;
-      let y = 0;
-      ctx.moveTo(x, y);
-      while (y < 512) {
-        x += (rnd() - 0.5) * 60;
-        y += 30 + rnd() * 40;
-        ctx.lineTo(x, y);
-      }
-      ctx.stroke();
-    }
-    ctx.strokeStyle = "#2c2d30";
-    ctx.lineWidth = 3;
-    ctx.strokeRect(0, 0, 512, 512);
-    const t = new THREE.CanvasTexture(c);
-    t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(6, 13);
-    t.colorSpace = THREE.SRGBColorSpace;
-    t.anisotropy = 8;
-    return t;
-  }, []);
-  return (
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -12.75]} receiveShadow>
-      <planeGeometry args={[12, 25.5]} />
-      <meshStandardMaterial map={tex} roughness={0.18} metalness={0.25} />
-    </mesh>
-  );
+// Fixed pseudo-random numbers, so the textures look the same on every load.
+function seeded(seed: number) {
+  const st = { seed };
+  return () => (st.seed = (st.seed * 16807) % 2147483647) / 2147483647;
 }
 
 const MOTTOS = [
@@ -133,80 +95,129 @@ const MOTTOS = [
 ];
 
 export function GrandRoom({ m }: { m: Mats }) {
+  const tex = useMemo(() => {
+    // grey rubber gym tiles, 1 m each
+    const floor = canvasTexture(256, 256, (ctx) => {
+      const r = seeded(7);
+      ctx.fillStyle = "#3d4042";
+      ctx.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 1400; i++) {
+        ctx.fillStyle = r() > 0.6 ? "rgba(255,255,255,0.07)" : "rgba(0,0,0,0.14)";
+        ctx.fillRect(r() * 256, r() * 256, 2, 2);
+      }
+      ctx.strokeStyle = "#2c2e30";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(0, 0, 256, 256);
+    }, [12, 26]);
+    // light concrete walls
+    const concrete = canvasTexture(512, 512, (ctx) => {
+      const r = seeded(3);
+      ctx.fillStyle = "#a9a7a2";
+      ctx.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 2600; i++) {
+        ctx.fillStyle = `rgba(${r() > 0.5 ? "255,255,255" : "40,40,40"},${0.03 + r() * 0.05})`;
+        ctx.beginPath();
+        ctx.arc(r() * 512, r() * 512, 1 + r() * 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.strokeStyle = "rgba(0,0,0,0.12)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(0, 0, 512, 512);
+    }, [8, 1.5]);
+    // bold diagonal orange stripes for the wall band
+    const stripes = canvasTexture(256, 64, (ctx) => {
+      ctx.fillStyle = "#1d1f20";
+      ctx.fillRect(0, 0, 256, 64);
+      ctx.fillStyle = "#ff5a1f";
+      for (let x = -64; x < 320; x += 48) {
+        ctx.beginPath();
+        ctx.moveTo(x, 64);
+        ctx.lineTo(x + 24, 64);
+        ctx.lineTo(x + 88, 0);
+        ctx.lineTo(x + 64, 0);
+        ctx.fill();
+      }
+    }, [40, 1]);
+    return { floor, concrete, stripes };
+  }, []);
   const back = useTextTexture(1024, 384, (ctx, font) => {
     ctx.clearRect(0, 0, 1024, 384);
     ctx.textAlign = "center";
-    ctx.fillStyle = "#f4f1ea";
-    ctx.font = `900 190px ${font}`;
+    ctx.fillStyle = "#1d1f20";
+    ctx.font = `900 200px ${font}`;
     ctx.fillText("FITLOCKER", 512, 210);
     ctx.fillStyle = "#ff5a1f";
     ctx.font = `800 64px ${font}`;
-    ctx.fillText("YOUR HOME. YOUR RULES.", 512, 320);
+    ctx.fillText("TRAIN HARD · TRAIN HOME", 512, 320);
   });
-  const pilasters = [-3.9, -8.85, -13.8, -18.65, -23.4];
+  const columns = [-3.9, -8.85, -13.8, -18.65, -23.4];
   return (
     <group>
-      <Floor />
-      {/* walls, back wall and ceiling */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -12.75]} receiveShadow>
+        <planeGeometry args={[12, 25.5]} />
+        <meshStandardMaterial map={tex.floor} roughness={0.92} />
+      </mesh>
+      {/* walking lane marked on the floor */}
+      {[-0.9, 0.9].map((x) => (
+        <mesh key={x} material={m.signal} rotation={[-Math.PI / 2, 0, 0]} position={[x, 0.004, -12.5]}>
+          <planeGeometry args={[0.08, 24]} />
+        </mesh>
+      ))}
       {[-1, 1].map((d) => (
         <group key={d}>
-          <mesh position={[d * 6, ROOM_H / 2, -12.75]} rotation={[0, -d * (Math.PI / 2), 0]} material={m.darkWall} receiveShadow>
+          <mesh position={[d * 6, ROOM_H / 2, -12.75]} rotation={[0, -d * (Math.PI / 2), 0]} receiveShadow>
             <planeGeometry args={[25.5, ROOM_H]} />
+            <meshStandardMaterial map={tex.concrete} roughness={0.9} />
           </mesh>
-          {/* orange baseboard and cornice */}
-          {[0.14, ROOM_H - 0.3].map((y) => (
-            <mesh key={y} position={[d * 5.98, y, -12.75]} rotation={[0, -d * (Math.PI / 2), 0]} material={m.copper}>
-              <planeGeometry args={[25.5, 0.05]} />
+          {/* black and orange striped band along the wall */}
+          <mesh position={[d * 5.98, 0.45, -12.75]} rotation={[0, -d * (Math.PI / 2), 0]}>
+            <planeGeometry args={[25.5, 0.35]} />
+            <meshStandardMaterial map={tex.stripes} roughness={0.6} />
+          </mesh>
+          {columns.map((z) => (
+            <mesh key={z} material={m.graphite} position={[d * 5.85, ROOM_H / 2, z]}>
+              <boxGeometry args={[0.3, ROOM_H, 0.4]} />
             </mesh>
-          ))}
-          {pilasters.map((z) => (
-            <group key={z} position={[d * 5.9, 0, z]}>
-              <mesh material={m.wrought} position={[0, ROOM_H / 2, 0]}>
-                <boxGeometry args={[0.18, ROOM_H, 0.36]} />
-              </mesh>
-              <mesh material={m.copper} position={[-d * 0.1, ROOM_H - 0.55, 0]}>
-                <boxGeometry args={[0.02, 0.06, 0.38]} />
-              </mesh>
-            </group>
           ))}
         </group>
       ))}
-      <mesh position={[0, ROOM_H / 2, -25.5]} material={m.darkWall}>
+      <mesh position={[0, ROOM_H / 2, -25.5]}>
         <planeGeometry args={[12, ROOM_H]} />
+        <meshStandardMaterial map={tex.concrete} roughness={0.9} />
       </mesh>
       {back && (
         <mesh position={[0, 2.6, -25.48]}>
-          <planeGeometry args={[6, 2.25]} />
-          <meshStandardMaterial map={back} transparent emissive="#ffffff" emissiveMap={back} emissiveIntensity={0.3} />
+          <planeGeometry args={[6.4, 2.4]} />
+          <meshStandardMaterial map={back} transparent roughness={0.8} />
         </mesh>
       )}
+      {/* dark ceiling with exposed ducts and bright LED panels */}
       <mesh position={[0, ROOM_H, -12.75]} rotation={[Math.PI / 2, 0, 0]}>
         <planeGeometry args={[12, 25.5]} />
-        <meshStandardMaterial color="#111214" roughness={0.9} />
+        <meshStandardMaterial color="#26282a" roughness={0.9} />
       </mesh>
-      {/* a motto over each station, a mirror on the wall opposite */}
+      {[-3.4, 3.4].map((x) => (
+        <mesh key={x} material={m.steel} position={[x, ROOM_H - 0.35, -12.75]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.22, 0.22, 25.5, 20]} />
+        </mesh>
+      ))}
+      {[-2, -5.5, -9, -12.5, -16, -19.5, -23].flatMap((z) =>
+        [-1.4, 1.4].map((x) => (
+          <mesh key={`${x}${z}`} material={m.lamp} position={[x, ROOM_H - 0.03, z]}>
+            <boxGeometry args={[1.2, 0.04, 0.6]} />
+          </mesh>
+        )),
+      )}
+      {[-4, -11, -18].map((z) => (
+        <pointLight key={z} position={[0, ROOM_H - 0.4, z]} intensity={14} distance={12} decay={1.3} color="#f4f6ff" />
+      ))}
+      {/* mirror behind the dumbbells, like every gym */}
+      <MirrorWall m={m} x={5.97} z0={-9} z1={-14.5} />
       {STATION.map((s, i) => {
         const left = s.pos[0] < 0;
         const x = left ? -5.96 : 5.96;
-        return (
-          <group key={i}>
-            <Motto {...MOTTOS[i]} position={[x, 2.75, s.pos[2] - (left ? 1.5 : 0)]} rotY={left ? Math.PI / 2 : -Math.PI / 2} />
-            <Mirror m={m} position={[-x * 0.998, 1.75, s.pos[2]]} rotY={left ? -Math.PI / 2 : Math.PI / 2} />
-          </group>
-        );
+        return <Motto key={i} {...MOTTOS[i]} dark position={[x, 3.3, s.pos[2] - (left ? 1.5 : 0)]} rotY={left ? Math.PI / 2 : -Math.PI / 2} />;
       })}
-      {[-4, -11.5, -19].map((z) => (
-        <Chandelier key={z} m={m} z={z} />
-      ))}
-      {/* red runner down the middle with orange edges */}
-      <mesh material={m.carpet} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, -12.25]} receiveShadow>
-        <planeGeometry args={[1.7, 24.5]} />
-      </mesh>
-      {[-0.87, 0.87].map((x) => (
-        <mesh key={x} material={m.copper} rotation={[-Math.PI / 2, 0, 0]} position={[x, 0.005, -12.25]}>
-          <planeGeometry args={[0.05, 24.5]} />
-        </mesh>
-      ))}
     </group>
   );
 }
@@ -420,15 +431,10 @@ function Spot({ pos }: { pos: [number, number, number] }) {
     return o;
   }, [pos]);
   const top: [number, number, number] = [pos[0] * 0.8, ROOM_H - 0.05, pos[2]];
-  const h = ROOM_H - 0.05;
   return (
     <group>
       <primitive object={target} />
-      <spotLight position={top} target={target} angle={0.42} penumbra={0.7} intensity={80} distance={10} decay={1.5} color="#ffd8a8" />
-      <mesh position={[top[0], h / 2, top[2]]}>
-        <coneGeometry args={[Math.tan(0.42) * h, h, 32, 1, true]} />
-        <meshBasicMaterial color="#ffd8a8" transparent opacity={0.045} depthWrite={false} side={THREE.DoubleSide} blending={THREE.AdditiveBlending} />
-      </mesh>
+      <spotLight position={top} target={target} angle={0.42} penumbra={0.7} intensity={40} distance={10} decay={1.5} color="#fff4e6" />
     </group>
   );
 }

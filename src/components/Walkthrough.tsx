@@ -70,6 +70,7 @@ export default function Walkthrough({ prices = {} }: { prices?: PriceMap }) {
 function Walk3D({ prices }: { prices: PriceMap }) {
   const root = useRef<HTMLElement>(null);
   const progress = useRef(0);
+  const active = useRef(false);
   const intro = useRef<HTMLDivElement>(null);
   const panels = useRef<(HTMLDivElement | null)[]>([]);
   const dots = useRef<(HTMLSpanElement | null)[]>([]);
@@ -90,6 +91,7 @@ function Walk3D({ prices }: { prices: PriceMap }) {
       const r = el.getBoundingClientRect();
       const p = clamp01(-r.top / Math.max(1, r.height - window.innerHeight));
       progress.current = p;
+      active.current = r.bottom > 0 && r.top < window.innerHeight;
       show(intro.current, 1 - smooth(0.02, 0.07, p));
       STOPS.forEach((_, i) => {
         const o = panelOpacity(i, p);
@@ -114,7 +116,7 @@ function Walk3D({ prices }: { prices: PriceMap }) {
     <section ref={root} className="relative h-[800vh] bg-graphite" aria-label="Walk through your home gym">
       <div className="sticky top-0 h-[100svh] overflow-hidden">
         <div className="absolute inset-0">
-          <GymScene progressRef={progress} />
+          <GymScene progressRef={progress} activeRef={active} />
         </div>
 
         {/* outside the gate */}

@@ -6,6 +6,8 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { DOORS, STATION, poseAt, smooth } from "./timeline";
 import { GrandFacade, GrandGate, GrandRoom, StationLights } from "./Grand";
+import { Bottle, CableMachine, LiftingPlatform, PlateTree, Towel } from "./Kit";
+import { Curler, Runner, Squatter, Stretcher } from "./People";
 
 // Everything here is built from three.js shapes in the browser: no models or images are downloaded.
 
@@ -367,7 +369,7 @@ function setup({ gl, scene }: RootState) {
   pmrem.dispose();
 }
 
-export default function GymScene({ progressRef }: { progressRef: React.RefObject<number> }) {
+export default function GymScene({ progressRef, activeRef }: { progressRef: React.RefObject<number>; activeRef: React.RefObject<boolean> }) {
   const m = useMemo(() => makeMats(), []);
   const doorRef = useRef(0);
   const [pos, rot] = [STATION.map((s) => s.pos), STATION.map((s) => s.rot)];
@@ -406,18 +408,54 @@ export default function GymScene({ progressRef }: { progressRef: React.RefObject
       <GrandGate m={m} side="right" angleRef={doorRef} />
       <group position={pos[0]} rotation={[0, rot[0], 0]}>
         <Treadmill m={m} />
+        <group position={[0, 0.18, 0.3]} rotation={[0, Math.PI, 0]}>
+          <Runner activeRef={activeRef} />
+        </group>
+        <group position={[0.65, 0, 0.9]}>
+          <Bottle m={m} />
+        </group>
       </group>
       <group position={[-4.6, 0, -8.4]} rotation={[0, 2.0, 0]}>
         <Bike m={m} />
       </group>
+      <group position={[-5.3, 0, -11.3]} rotation={[0, Math.PI / 2, 0]}>
+        <CableMachine m={m} />
+      </group>
       <group position={pos[1]} rotation={[0, rot[1], 0]}>
         <DumbbellRack m={m} />
+        <group position={[0.2, 0, 1.2]} rotation={[0, Math.PI, 0]}>
+          <Curler activeRef={activeRef} />
+        </group>
+        <group position={[0.95, 0, 0.9]}>
+          <Bottle m={m} color="#ff5a1f" />
+        </group>
       </group>
       <group position={pos[2]} rotation={[0, rot[2], 0]}>
+        <group position={[0, 0, -0.05]}>
+          <LiftingPlatform m={m} />
+        </group>
         <PowerRack m={m} />
+        <group position={[0, 0, -0.1]}>
+          <Squatter activeRef={activeRef} />
+        </group>
+        <group position={[-1.3, 0, -0.3]}>
+          <PlateTree m={m} />
+        </group>
+        <group position={[0.02, 0.505, 1.35]}>
+          <Towel />
+        </group>
+        <group position={[0.35, 0, 1.7]}>
+          <Bottle m={m} />
+        </group>
       </group>
       <group position={pos[3]} rotation={[0, rot[3], 0]}>
         <CoolDown m={m} />
+        <group position={[0, 0.008, -0.6]}>
+          <Stretcher activeRef={activeRef} />
+        </group>
+        <group position={[0.75, 0.016, 0.95]}>
+          <Towel color="#ff5a1f" />
+        </group>
       </group>
     </Canvas>
   );
