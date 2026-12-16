@@ -21,11 +21,12 @@ function Dumbbell({ takeImpulse }: { takeImpulse: () => { vx: number; vy: number
 
   const mats = useMemo(
     () => ({
-      chrome: new THREE.MeshStandardMaterial({ color: "#d9dcde", metalness: 1, roughness: 0.18 }),
-      knurl: new THREE.MeshStandardMaterial({ color: "#a7abae", metalness: 1, roughness: 0.45 }),
-      rubber: new THREE.MeshStandardMaterial({ color: "#141617", metalness: 0, roughness: 0.6 }),
-      rubber2: new THREE.MeshStandardMaterial({ color: "#202325", metalness: 0, roughness: 0.55 }),
-      signal: new THREE.MeshStandardMaterial({ color: "#ff5a1f", metalness: 0.1, roughness: 0.4 }),
+      // Polished steel, satin knurl, and a near-black rubber with a soft clearcoat sheen.
+      chrome: new THREE.MeshPhysicalMaterial({ color: "#e6e8ea", metalness: 1, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05 }),
+      knurl: new THREE.MeshStandardMaterial({ color: "#b8bcbf", metalness: 1, roughness: 0.38 }),
+      rubber: new THREE.MeshPhysicalMaterial({ color: "#16181a", metalness: 0, roughness: 0.55, clearcoat: 0.35, clearcoatRoughness: 0.45, sheen: 0.4, sheenColor: new THREE.Color("#3a3d40") }),
+      rubber2: new THREE.MeshPhysicalMaterial({ color: "#1b1d1f", metalness: 0, roughness: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.5 }),
+      signal: new THREE.MeshStandardMaterial({ color: "#ff5a1f", metalness: 0.2, roughness: 0.35, emissive: "#ff5a1f", emissiveIntensity: 0.12 }),
     }),
     [],
   );
@@ -81,6 +82,12 @@ function Dumbbell({ takeImpulse }: { takeImpulse: () => { vx: number; vy: number
       <mesh material={mats.knurl} rotation={[0, 0, Math.PI / 2]}>
         <cylinderGeometry args={[0.13, 0.13, 1.6, 48]} />
       </mesh>
+      {/* knurl grooves */}
+      {Array.from({ length: 13 }, (_, i) => -0.6 + i * 0.1).map((x) => (
+        <mesh key={`k${x}`} material={mats.chrome} position={[x, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
+          <torusGeometry args={[0.131, 0.006, 6, 40]} />
+        </mesh>
+      ))}
       {/* collars */}
       {[-1, 1].map((d) => (
         <mesh key={d} material={mats.chrome} position={[d * 0.86, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
@@ -150,9 +157,11 @@ export default function Dumbbell3D() {
         aria-label="3D dumbbell. Drag to rotate."
         role="img"
       >
-        <ambientLight intensity={0.35} />
-        <directionalLight position={[3, 4, 5]} intensity={1.6} />
-        <directionalLight position={[-4, -1, -3]} intensity={0.6} color="#ffb08a" />
+        <ambientLight intensity={0.25} />
+        {/* key, cool fill and an orange rim light that outlines the plates */}
+        <directionalLight position={[3, 4, 5]} intensity={1.8} />
+        <directionalLight position={[-5, 1, 2]} intensity={0.5} color="#dfe8ff" />
+        <directionalLight position={[0, 2, -6]} intensity={1.4} color="#ff7a45" />
         <Dumbbell takeImpulse={takeImpulse} />
       </Canvas>
     </div>

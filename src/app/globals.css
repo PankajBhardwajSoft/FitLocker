@@ -34,3 +34,44 @@ body {
   .ticker-track, .css-bell { animation: none; }
   .tilt { transform: none !important; }
 }
+
+/* ---------- Homepage scroll story ----------
+   Each [data-scene] gets --p from 0 to 1 while its sticky stage is on screen. */
+.story-gate { --p: 0; }
+.gate-door { transition: none; backface-visibility: hidden; box-shadow: inset 0 0 120px rgba(0,0,0,0.5); }
+/* Doors swing open over the first 60% of the gate scroll. */
+.gate-door-left { transform-origin: left center; transform: rotateY(calc(min(var(--p) / 0.6, 1) * -105deg)); }
+.gate-door-right { transform-origin: right center; transform: rotateY(calc(min(var(--p) / 0.6, 1) * 105deg)); }
+.gate-inside > * { transform: scale(calc(0.86 + min(var(--p) / 0.6, 1) * 0.14)); opacity: calc(0.2 + min(var(--p) / 0.5, 1) * 0.8); }
+.gate-hint { opacity: calc(1 - var(--p) * 4); }
+
+.story-stop { --p: 0; }
+/* Photos drift in depth at different speeds (parallax), copy slides up. */
+.stop-photo {
+  transform:
+    translate3d(0, calc((0.5 - var(--p)) * var(--d) * 90px), calc((var(--p) - 0.3) * var(--d) * 60px))
+    rotateY(calc((0.5 - var(--p)) * 10deg));
+  opacity: calc(min(var(--p) * 5, 1));
+}
+.stop-copy { transform: translateY(calc((1 - min(var(--p) * 3, 1)) * 60px)); opacity: calc(min(var(--p) * 4, 1)); }
+.stop-number { transform: translateY(calc((0.5 - var(--p)) * 120px)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .gate-door-left, .gate-door-right { transform: rotateY(-105deg); }
+  .gate-door-right { transform: rotateY(105deg); }
+  .gate-inside > *, .stop-photo, .stop-copy, .stop-number { transform: none; opacity: 1; }
+  .story-gate { height: 100svh; }
+  .story-stop { height: auto; }
+  .story-stop > div { position: relative; height: auto; padding: 5rem 0; }
+}
+
+/* Phones and tablets: the gate still opens, but the four stops are a normal page
+   (no sticky stage), so tall content is never cut off and scrolling stays light. */
+@media (max-width: 1023px) {
+  .story-stop { height: auto; }
+  .story-stop > div { position: relative; height: auto; padding: 4.5rem 0 3rem; }
+  .stop-copy { transform: none; opacity: 1; }
+  .stop-photo { transform: none; opacity: 1; }
+  .stop-dots { display: none; }
+}
+.gate-sign { opacity: calc(1 - var(--p) * 6); }
