@@ -31,7 +31,6 @@ Rows 2, 3 (filters), 4, 6, 7, 8 and 9 were re-checked on the live URL on 16 Dec 
 | 9 | Order history shows the shopper's own orders; another user gets "not found" for them | Pass |
 | 10 | Admin adds a product (with an uploaded photo and a 22 kg weight) and it appears in the store; a non-admin gets 404 on /admin and their save is refused | Pass |
 
-
 ## Product photos
 All 28 product photos in `public/products/` are AI-generated (made with Figma AI), so no real brand or copyrighted photo is used. Each product row stores `image_credit = 'AI-generated product image'`.
 
