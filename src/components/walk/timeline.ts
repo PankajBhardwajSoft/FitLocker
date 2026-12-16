@@ -26,8 +26,8 @@ export const STATION: { pos: V3; rot: number }[] = [
 
 // Camera path: each pair of keys around a stop is a slow drift while its panel is shown.
 export const KEYS: Key[] = [
-  { t: 0, pos: [-2.1, 1.7, 8.6], look: [-2.1, 1.95, 0] },
-  { t: DOORS[0], pos: [-1.8, 1.7, 8.2], look: [-1.8, 1.95, 0] },
+  { t: 0, pos: [-2.1, 1.9, 9.6], look: [-2.1, 2.7, 0] },
+  { t: DOORS[0], pos: [-1.8, 1.85, 9.0], look: [-1.8, 2.6, 0] },
   { t: 0.14, pos: [0, 1.65, 3.4], look: [0, 1.5, -4] },
   { t: 0.19, pos: [0, 1.7, -1.2], look: [-1.6, 1.2, -6] },
   { t: DWELL[0][0], pos: [-0.4, 1.95, -3.2], look: [-3.5, 0.75, -6.4] },

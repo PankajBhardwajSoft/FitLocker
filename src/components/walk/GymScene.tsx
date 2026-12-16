@@ -1,14 +1,15 @@
 "use client";
 
 import { Canvas, useFrame, useThree, type RootState } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { DOORS, STATION, poseAt, smooth } from "./timeline";
+import { GrandFacade, GrandGate, GrandRoom, StationLights } from "./Grand";
 
 // Everything here is built from three.js shapes in the browser: no models or images are downloaded.
 
-type Mats = ReturnType<typeof makeMats>;
+export type Mats = ReturnType<typeof makeMats>;
 function makeMats() {
   const std = (o: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial(o);
   return {
@@ -25,241 +26,15 @@ function makeMats() {
     teal: std({ color: "#2f8a8f", roughness: 0.6 }),
     screen: std({ color: "#ff7a45", emissive: "#ff7a45", emissiveIntensity: 0.9 }),
     lamp: new THREE.MeshBasicMaterial({ color: "#fffaf0" }),
+    // the grand look: polished orange metal trim, wrought iron, stone, a dark polished floor
+    copper: std({ color: "#ff6a2a", metalness: 0.85, roughness: 0.28, emissive: "#ff5a1f", emissiveIntensity: 0.08 }),
+    wrought: std({ color: "#141516", metalness: 0.75, roughness: 0.35 }),
+    stone: std({ color: "#d9d2c3", roughness: 0.8 }),
+    darkWall: std({ color: "#1b1c1e", roughness: 0.7 }),
+    mirror: std({ color: "#b9c0c6", metalness: 1, roughness: 0.04 }),
+    carpet: std({ color: "#5e1512", roughness: 1 }),
+    glow: new THREE.MeshBasicMaterial({ color: "#ffd9a8" }),
   };
-}
-
-// Text drawn on a canvas in the site's display font (waits for the font so it never draws in a fallback).
-function useTextTexture(w: number, h: number, draw: (ctx: CanvasRenderingContext2D, font: string) => void) {
-  const [tex, setTex] = useState<THREE.CanvasTexture | null>(null);
-  useEffect(() => {
-    let alive = true;
-    let made: THREE.CanvasTexture | null = null;
-    document.fonts.ready.then(() => {
-      if (!alive) return;
-      const probe = document.createElement("span");
-      probe.className = "font-display";
-      document.body.appendChild(probe);
-      const font = getComputedStyle(probe).fontFamily;
-      probe.remove();
-      const c = document.createElement("canvas");
-      c.width = w;
-      c.height = h;
-      const ctx = c.getContext("2d");
-      if (!ctx) return;
-      draw(ctx, font);
-      made = new THREE.CanvasTexture(c);
-      made.colorSpace = THREE.SRGBColorSpace;
-      made.anisotropy = 4;
-      setTex(made);
-    });
-    return () => {
-      alive = false;
-      made?.dispose();
-    };
-    // draw is static per call site
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [w, h]);
-  return tex;
-}
-
-function WallLabel({ n, word, position, rotY }: { n: string; word: string; position: [number, number, number]; rotY: number }) {
-  const tex = useTextTexture(1024, 512, (ctx, font) => {
-    ctx.clearRect(0, 0, 1024, 512);
-    ctx.fillStyle = "rgba(29,31,32,0.9)";
-    ctx.font = `900 330px ${font}`;
-    ctx.textBaseline = "alphabetic";
-    ctx.fillText(n, 20, 340);
-    ctx.fillStyle = "#ff5a1f";
-    ctx.font = `800 96px ${font}`;
-    ctx.fillText(word.toUpperCase(), 28, 470);
-  });
-  if (!tex) return null;
-  return (
-    <mesh position={position} rotation={[0, rotY, 0]}>
-      <planeGeometry args={[2.4, 1.2]} />
-      <meshStandardMaterial map={tex} transparent roughness={0.95} />
-    </mesh>
-  );
-}
-
-function Floor() {
-  const tex = useMemo(() => {
-    const c = document.createElement("canvas");
-    c.width = c.height = 256;
-    const ctx = c.getContext("2d")!;
-    ctx.fillStyle = "#2c2f31";
-    ctx.fillRect(0, 0, 256, 256);
-    // rubber gym tiles with faint speckle
-    const state = { seed: 7 }; // fixed pseudo-random speckle, same every load
-    const rnd = () => (state.seed = (state.seed * 16807) % 2147483647) / 2147483647;
-    for (let i = 0; i < 900; i++) {
-      ctx.fillStyle = rnd() > 0.5 ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.12)";
-      ctx.fillRect(rnd() * 256, rnd() * 256, 2, 2);
-    }
-    ctx.strokeStyle = "#1f2123";
-    ctx.lineWidth = 4;
-    ctx.strokeRect(0, 0, 256, 256);
-    const t = new THREE.CanvasTexture(c);
-    t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(12, 26);
-    t.colorSpace = THREE.SRGBColorSpace;
-    t.anisotropy = 8;
-    return t;
-  }, []);
-  return (
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -12.5]} receiveShadow>
-      <planeGeometry args={[12, 26]} />
-      <meshStandardMaterial map={tex} roughness={0.9} />
-    </mesh>
-  );
-}
-
-function Room({ m }: { m: Mats }) {
-  return (
-    <group>
-      <Floor />
-      {/* outside: paving in front of the house */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 12]} receiveShadow>
-        <planeGeometry args={[60, 24]} />
-        <meshStandardMaterial color="#dcd6c8" roughness={1} />
-      </mesh>
-      {/* side walls, back wall, ceiling */}
-      <mesh position={[-6, 2, -12.75]} rotation={[0, Math.PI / 2, 0]} material={m.chalk} receiveShadow>
-        <planeGeometry args={[25.5, 4]} />
-      </mesh>
-      <mesh position={[6, 2, -12.75]} rotation={[0, -Math.PI / 2, 0]} material={m.chalk} receiveShadow>
-        <planeGeometry args={[25.5, 4]} />
-      </mesh>
-      <mesh position={[0, 2, -25.5]} material={m.bone}>
-        <planeGeometry args={[12, 4]} />
-      </mesh>
-      <mesh position={[0, 4, -12.75]} rotation={[Math.PI / 2, 0, 0]} material={m.bone}>
-        <planeGeometry args={[12, 25.5]} />
-      </mesh>
-      {/* orange stripe along both walls */}
-      {[-5.99, 5.99].map((x) => (
-        <mesh key={x} position={[x, 1.05, -12.75]} rotation={[0, x < 0 ? Math.PI / 2 : -Math.PI / 2, 0]} material={m.signal}>
-          <planeGeometry args={[25.5, 0.08]} />
-        </mesh>
-      ))}
-      {/* ceiling light strips */}
-      {[-1.8, 1.8].flatMap((x) =>
-        [-3, -8, -13, -18, -23].map((z) => (
-          <mesh key={`${x}${z}`} position={[x, 3.97, z]} material={m.lamp}>
-            <boxGeometry args={[0.16, 0.04, 2.4]} />
-          </mesh>
-        )),
-      )}
-      <WallLabel n="01" word="Warm up" position={[-5.97, 2.2, -6.4]} rotY={Math.PI / 2} />
-      <WallLabel n="02" word="Build strength" position={[5.97, 2.2, -11.3]} rotY={-Math.PI / 2} />
-      <WallLabel n="03" word="Go heavy" position={[-5.97, 2.75, -16.3]} rotY={Math.PI / 2} />
-      <WallLabel n="04" word="Cool down" position={[5.97, 2.0, -21]} rotY={-Math.PI / 2} />
-    </group>
-  );
-}
-
-function Facade({ m }: { m: Mats }) {
-  const sign = useTextTexture(1024, 160, (ctx, font) => {
-    ctx.fillStyle = "#1d1f20";
-    ctx.fillRect(0, 0, 1024, 160);
-    ctx.fillStyle = "#f4f1ea";
-    ctx.font = `900 120px ${font}`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("FITLOCKER", 512, 86);
-  });
-  // Front wall with a 4 m x 3.2 m opening for the gate.
-  return (
-    <group>
-      <mesh position={[-9, 2.4, 0]} material={m.graphite}>
-        <boxGeometry args={[14, 4.8, 0.3]} />
-      </mesh>
-      <mesh position={[9, 2.4, 0]} material={m.graphite}>
-        <boxGeometry args={[14, 4.8, 0.3]} />
-      </mesh>
-      <mesh position={[0, 4, 0]} material={m.graphite}>
-        <boxGeometry args={[4, 1.6, 0.3]} />
-      </mesh>
-      {/* gate posts with orange caps */}
-      {[-2.12, 2.12].map((x) => (
-        <group key={x}>
-          <mesh position={[x, 1.6, 0.05]} material={m.iron}>
-            <boxGeometry args={[0.24, 3.2, 0.42]} />
-          </mesh>
-        </group>
-      ))}
-      <mesh position={[0, 3.26, 0.05]} material={m.signal}>
-        <boxGeometry args={[4.48, 0.08, 0.42]} />
-      </mesh>
-      {sign && (
-        <mesh position={[0, 3.95, 0.16]}>
-          <planeGeometry args={[3.4, 0.53]} />
-          <meshBasicMaterial map={sign} toneMapped={false} />
-        </mesh>
-      )}
-      {/* wall lamps either side of the gate */}
-      {[-2.8, 2.8].map((x) => (
-        <mesh key={x} position={[x, 2.7, 0.2]} material={m.lamp}>
-          <boxGeometry args={[0.12, 0.5, 0.08]} />
-        </mesh>
-      ))}
-    </group>
-  );
-}
-
-function Door({ m, side, angleRef }: { m: Mats; side: "left" | "right"; angleRef: React.RefObject<number> }) {
-  const g = useRef<THREE.Group>(null);
-  const plate = useTextTexture(256, 256, (ctx, font) => {
-    ctx.fillStyle = "#f4f1ea";
-    ctx.fillRect(0, 0, 256, 256);
-    ctx.fillStyle = "#1d1f20";
-    ctx.font = `900 200px ${font}`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("F", 128, 140);
-  });
-  useFrame(() => {
-    if (g.current) g.current.rotation.y = (side === "left" ? 1 : -1) * angleRef.current;
-  });
-  const bars = Array.from({ length: 8 }, (_, i) => 0.28 + i * 0.205);
-  return (
-    <group ref={g} position={[side === "left" ? -2 : 2, 0, 0]}>
-      {/* the right door is the left one mirrored */}
-      <group scale={[side === "left" ? 1 : -1, 1, 1]}>
-        {[0.06, 1.94].map((x) => (
-          <mesh key={x} position={[x, 1.6, 0]} material={m.iron} castShadow>
-            <boxGeometry args={[0.1, 3.1, 0.08]} />
-          </mesh>
-        ))}
-        {[0.1, 1.15, 2.2, 3.1].map((y) => (
-          <mesh key={y} position={[1, y, 0]} material={m.iron} castShadow>
-            <boxGeometry args={[1.98, 0.08, 0.07]} />
-          </mesh>
-        ))}
-        {bars.map((x) => (
-          <mesh key={x} position={[x, 1.6, 0]} material={m.iron} castShadow>
-            <cylinderGeometry args={[0.022, 0.022, 3, 10]} />
-          </mesh>
-        ))}
-        {/* solid kick panel */}
-        <mesh position={[1, 0.5, 0]} material={m.graphite} castShadow>
-          <boxGeometry args={[1.9, 0.75, 0.04]} />
-        </mesh>
-        {side === "left" && plate && (
-          <mesh position={[1.45, 1.65, 0.05]}>
-            <boxGeometry args={[0.5, 0.5, 0.03]} />
-            <meshStandardMaterial attach="material-4" map={plate} roughness={0.9} />
-            <meshStandardMaterial attach="material-0" color="#f4f1ea" />
-          </mesh>
-        )}
-        {side === "right" && (
-          <mesh position={[1.82, 1.6, 0.08]} material={m.signal}>
-            <cylinderGeometry args={[0.035, 0.035, 0.75, 16]} />
-          </mesh>
-        )}
-      </group>
-    </group>
-  );
 }
 
 function HexDumbbell({ m, r, x, y, z = 0, mat }: { m: Mats; r: number; x: number; y: number; z?: number; mat?: THREE.Material }) {
@@ -605,12 +380,12 @@ export default function GymScene({ progressRef }: { progressRef: React.RefObject
       onCreated={setup}
       aria-hidden
     >
-      <color attach="background" args={["#e8e3d8"]} />
-      <fog attach="fog" args={["#e8e3d8", 28, 70]} />
-      <hemisphereLight args={["#fffaf0", "#3a3d3f", 0.9]} />
+      <color attach="background" args={["#17181b"]} />
+      <fog attach="fog" args={["#17181b", 26, 60]} />
+      <hemisphereLight args={["#ffe8cc", "#202224", 0.55]} />
       <directionalLight
         position={[5, 9, 4]}
-        intensity={1.6}
+        intensity={0.9}
         castShadow
         shadow-mapSize={[2048, 2048]}
         shadow-camera-left={-9}
@@ -622,14 +397,12 @@ export default function GymScene({ progressRef }: { progressRef: React.RefObject
       >
         <object3D attach="target" position={[0, 0, -12]} />
       </directionalLight>
-      {pos.map((p, i) => (
-        <pointLight key={i} position={[p[0] * 0.6, 3.4, p[2] + 0.8]} intensity={9} distance={9} decay={1.6} color="#fff1dc" />
-      ))}
+      <StationLights />
       <Rig progressRef={progressRef} doorRef={doorRef} />
-      <Room m={m} />
-      <Facade m={m} />
-      <Door m={m} side="left" angleRef={doorRef} />
-      <Door m={m} side="right" angleRef={doorRef} />
+      <GrandRoom m={m} />
+      <GrandFacade m={m} />
+      <GrandGate m={m} side="left" angleRef={doorRef} />
+      <GrandGate m={m} side="right" angleRef={doorRef} />
       <group position={pos[0]} rotation={[0, rot[0], 0]}>
         <Treadmill m={m} />
       </group>
