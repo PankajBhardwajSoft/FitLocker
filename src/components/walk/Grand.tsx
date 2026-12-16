@@ -197,7 +197,7 @@ export function GrandRoom({ m }: { m: Mats }) {
         const x = left ? -5.96 : 5.96;
         return (
           <group key={i}>
-            <Motto {...MOTTOS[i]} position={[x, 2.75, s.pos[2]]} rotY={left ? Math.PI / 2 : -Math.PI / 2} />
+            <Motto {...MOTTOS[i]} position={[x, 2.75, s.pos[2] - (left ? 1.5 : 0)]} rotY={left ? Math.PI / 2 : -Math.PI / 2} />
             <Mirror m={m} position={[-x * 0.998, 1.75, s.pos[2]]} rotY={left ? -Math.PI / 2 : Math.PI / 2} />
           </group>
         );
