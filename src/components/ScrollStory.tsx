@@ -131,7 +131,7 @@ function StopScene({ s, flip, prices }: { s: Stop; flip: boolean; prices: PriceM
                 <HeroVisual />
               </div>
             )}
-            {s.photos.map((ph, i) => (
+            {s.photos.map((ph) => (
               <Link
                 key={ph.slug}
                 href={`/shop/${ph.slug}`}

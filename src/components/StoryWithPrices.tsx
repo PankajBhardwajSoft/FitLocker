@@ -1,7 +1,8 @@
 import { createClient } from "@/lib/supabase/server";
 import { HEAVY_KG } from "@/lib/format";
 import { STORY_SLUGS } from "@/lib/story";
-import ScrollStory, { type PriceMap } from "@/components/ScrollStory";
+import { type PriceMap } from "@/components/ScrollStory";
+import Walkthrough from "@/components/Walkthrough";
 
 // Live "from" prices for the products in the story. Rendered inside <Suspense>; the
 // fallback is the same story without prices, so the gate never waits on the database.
@@ -20,5 +21,5 @@ export default async function StoryWithPrices() {
       heavy: p.product_variants.some((v) => Number(v.weight_kg) > HEAVY_KG),
     };
   }
-  return <ScrollStory prices={prices} />;
+  return <Walkthrough prices={prices} />;
 }

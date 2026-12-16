@@ -1,4 +1,4 @@
-import ScrollStory from "@/components/ScrollStory";
+import Walkthrough from "@/components/Walkthrough";
 import StoryWithPrices from "@/components/StoryWithPrices";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -28,7 +28,7 @@ export default function Home() {
   return (
     <>
       {/* GATE + WORKOUT STORY */}
-      <Suspense fallback={<ScrollStory />}>
+      <Suspense fallback={<Walkthrough />}>
         <StoryWithPrices />
       </Suspense>
 
