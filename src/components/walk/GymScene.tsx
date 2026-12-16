@@ -182,9 +182,9 @@ function DumbbellRack({ m }: { m: Mats }) {
         <HexDumbbell key={`u${i}`} m={m} r={r} x={-0.6 + i * 0.4} y={0.82} z={-0.06} mat={i === 3 ? m.teal : undefined} />
       ))}
       {/* kettlebells on the floor in front */}
-      <Kettlebell m={m} x={-0.55} z={0.55} />
-      <Kettlebell m={m} x={-0.2} z={0.62} s={0.85} />
-      <Kettlebell m={m} x={0.6} z={0.58} s={1.1} />
+      <Kettlebell m={m} x={-0.75} z={0.5} />
+      <Kettlebell m={m} x={-0.45} z={0.58} s={0.85} />
+      <Kettlebell m={m} x={0.78} z={0.5} s={1.1} />
     </group>
   );
 }
@@ -423,7 +423,7 @@ export default function GymScene({ progressRef, activeRef }: { progressRef: Reac
       </group>
       <group position={pos[1]} rotation={[0, rot[1], 0]}>
         <DumbbellRack m={m} />
-        <group position={[0.2, 0, 1.2]} rotation={[0, Math.PI, 0]}>
+        <group position={[0.15, 0, 0.72]} rotation={[0, Math.PI, 0]}>
           <Curler activeRef={activeRef} />
         </group>
         <group position={[0.95, 0, 0.9]}>
