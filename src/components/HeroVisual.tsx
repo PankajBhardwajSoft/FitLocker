@@ -29,6 +29,8 @@ export default function HeroVisual() {
 
   return (
     <div className="relative h-72 w-full lg:h-[34rem]">
+      {/* soft floor shadow under the dumbbell */}
+      <div aria-hidden className="pointer-events-none absolute bottom-6 left-1/2 h-10 w-2/3 -translate-x-1/2 rounded-[50%] bg-graphite/25 blur-2xl lg:bottom-16" />
       {use3D ? <Dumbbell3D /> : <div className="flex h-full items-center"><CssDumbbell /></div>}
     </div>
   );
