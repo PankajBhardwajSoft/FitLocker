@@ -22,7 +22,7 @@ _To be filled in as features land._
 | 7 | Checkout is blocked on an empty cart and on a bad PIN code | Pass |
 | 8 | Placing an order drops stock for that variant only (10 kg hex 20 to 19, 25 kg bumper 10 to 9) and empties the cart | Pass |
 | 9 | Order history shows the shopper's own orders; another user gets "not found" for them | Pass |
-| 10 | Admin adds a product and it appears in the store | _pending_ |
+| 10 | Admin adds a product (with an uploaded photo and a 22 kg weight) and it appears in the store; a non-admin gets 404 on /admin and their save is refused | Pass |
 
 ## Product photos
 All 28 product photos in `public/products/` are AI-generated (made with Figma AI), so no real brand or copyrighted photo is used. Each product row stores `image_credit = 'AI-generated product image'`.
