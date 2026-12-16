@@ -43,7 +43,7 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/or
         {items.map((i) => (
           <li key={i.id} className="flex justify-between gap-4 py-4">
             <span>
-              <span className="font-semibold">{i.product_name}</span> ({i.variant_label}, {formatWeight(Number(i.weight_kg))}) × {i.quantity}
+              <span className="font-semibold">{i.product_name}</span> ({i.variant_label === formatWeight(Number(i.weight_kg)) ? i.variant_label : `${i.variant_label}, ${formatWeight(Number(i.weight_kg))}`}) × {i.quantity}
             </span>
             <span>{formatRs(i.unit_price * i.quantity)}</span>
           </li>

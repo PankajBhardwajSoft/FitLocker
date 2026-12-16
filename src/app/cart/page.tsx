@@ -41,7 +41,7 @@ export default async function CartPage() {
                       <div>
                         <Link href={`/shop/${p.slug}`} className="font-semibold hover:underline">{p.name}</Link>
                         <p className="text-sm text-graphite/60">
-                          {l.variant.label} · {formatWeight(Number(l.variant.weight_kg))} · {formatRs(l.variant.price)} each
+                          {l.variant.label === formatWeight(Number(l.variant.weight_kg)) ? l.variant.label : `${l.variant.label} · ${formatWeight(Number(l.variant.weight_kg))}`} · {formatRs(l.variant.price)} each
                         </p>
                         {heavy && <p className="mt-1 inline-block bg-signal px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">Heavy item</p>}
                         {short && (
