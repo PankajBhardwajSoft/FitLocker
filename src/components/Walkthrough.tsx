@@ -24,16 +24,47 @@ function canUseWebGL() {
 }
 
 // Phones, reduced motion and no WebGL get the 2.5D story; desktops get the 3D walk-through.
+// Why a wide screen got the simple version, so the visitor can choose 3D anyway.
+type Why = "reduced-motion" | "no-webgl" | null;
+
 export default function Walkthrough({ prices = {} }: { prices?: PriceMap }) {
   const [use3D, setUse3D] = useState(false);
+  const [why, setWhy] = useState<Why>(null);
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1024px) and (prefers-reduced-motion: no-preference)");
-    const update = () => setUse3D(mq.matches && canUseWebGL());
+    const wide = window.matchMedia("(min-width: 1024px)");
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const forced = new URLSearchParams(window.location.search).get("3d") === "1";
+    const update = () => {
+      const gl = canUseWebGL();
+      setUse3D(gl && (forced || (wide.matches && !calm.matches)));
+      setWhy(wide.matches && !forced ? (!gl ? "no-webgl" : calm.matches ? "reduced-motion" : null) : null);
+    };
     update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
+    wide.addEventListener("change", update);
+    calm.addEventListener("change", update);
+    return () => {
+      wide.removeEventListener("change", update);
+      calm.removeEventListener("change", update);
+    };
   }, []);
-  return use3D ? <Walk3D prices={prices} /> : <ScrollStory prices={prices} />;
+  if (use3D) return <Walk3D prices={prices} />;
+  return (
+    <>
+      {why && (
+        <p className="border-b border-graphite/10 bg-bone px-5 py-2 text-center text-xs text-graphite/70">
+          {why === "reduced-motion"
+            ? "Showing the simple version because your device asks for reduced motion. "
+            : "Showing the simple version because this browser has 3D graphics (WebGL) turned off. "}
+          {why === "reduced-motion" && (
+            // a full page load, so the 3D check runs again with the override
+            // eslint-disable-next-line @next/next/no-html-link-for-pages
+            <a href="/?3d=1" className="font-semibold text-graphite underline underline-offset-2">Show the 3D walk-through</a>
+          )}
+        </p>
+      )}
+      <ScrollStory prices={prices} />
+    </>
+  );
 }
 
 function Walk3D({ prices }: { prices: PriceMap }) {
