@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { requireUser } from "@/lib/auth";
+import { statusLabel } from "@/lib/orderStatus";
 import { formatRs, formatWeight } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Order — FitLocker" };
@@ -36,7 +37,7 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/or
       <Link href="/orders" className="text-sm text-graphite/60 hover:text-graphite">← All orders</Link>
       <h1 className="mt-2 font-display text-6xl font-black uppercase leading-[0.9]">Order #{order.id}</h1>
       <p className="mt-2 text-sm text-graphite/60">
-        {date.format(new Date(order.created_at))} · {order.status} · Payment ref {order.payment_ref}
+        {date.format(new Date(order.created_at))} · {statusLabel(order.status)} · Payment ref {order.payment_ref}
       </p>
 
       <ul className="mt-8 divide-y divide-graphite/10 border-y border-graphite/10 text-sm">

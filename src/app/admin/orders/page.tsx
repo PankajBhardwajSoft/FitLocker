@@ -1,6 +1,8 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/admin";
 import { formatRs } from "@/lib/format";
+import { statusLabel } from "@/lib/orderStatus";
 
 export const metadata: Metadata = { title: "Admin orders — FitLocker" };
 
@@ -30,16 +32,18 @@ export default async function AdminOrders() {
       ) : (
         <table className="mt-8 w-full text-sm">
           <thead className="border-b border-graphite/15 text-left text-xs uppercase tracking-widest text-graphite/50">
-            <tr><th className="py-2 font-medium">Order</th><th className="font-medium">Customer</th><th className="font-medium">Items</th><th className="font-medium">Delivery</th><th className="text-right font-medium">Total</th></tr>
+            <tr><th className="py-2 font-medium">Order</th><th className="font-medium">Customer</th><th className="font-medium">Items</th><th className="font-medium">Status</th><th className="font-medium">Delivery</th><th className="text-right font-medium">Total</th><th></th></tr>
           </thead>
           <tbody className="divide-y divide-graphite/10 align-top">
             {orders.map((o) => (
               <tr key={o.id}>
-                <td className="py-3"><p className="font-semibold">#{o.id}</p><p className="text-graphite/55">{date.format(new Date(o.created_at))} · {o.status}</p></td>
+                <td className="py-3"><p className="font-semibold">#{o.id}</p><p className="text-graphite/55">{date.format(new Date(o.created_at))}</p></td>
                 <td className="py-3"><p>{o.profiles?.full_name || o.ship_name}</p><p className="text-graphite/55">{o.city} {o.pincode}</p></td>
                 <td className="py-3">{o.order_items.map((i, k) => <p key={k}>{i.product_name} ({i.variant_label}) × {i.quantity}</p>)}</td>
+                <td className="py-3 font-semibold">{statusLabel(o.status)}</td>
                 <td className="py-3">{o.delivery_charge ? formatRs(o.delivery_charge) : "Free"}</td>
                 <td className="py-3 text-right font-semibold">{formatRs(o.total)}</td>
+                <td className="py-3 pl-4 text-right"><Link href={`/admin/orders/${o.id}`} className="font-semibold underline">View</Link></td>
               </tr>
             ))}
           </tbody>

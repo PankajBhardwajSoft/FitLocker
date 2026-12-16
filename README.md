@@ -11,6 +11,7 @@ Online store for home and gym fitness equipment. LEAP AI Residency, Evaluation 1
 - **Roles and private pages** (an idea from the brief). Every user has a role, `user` or `admin`, in the `profiles` table. Every admin page and admin save checks that role on the server, so typing `/admin/products` as a shopper gives a 404. Cart, checkout and orders send logged-out visitors to the login page. A user can't open another user's order by changing the id in the URL: the database itself (row-level security) only returns your own rows. See the security checks below.
 - **3D walk-through homepage** (my own idea). On a laptop, scrolling walks you through the glass doors of a FitLocker shop into a gym with four stations: treadmill, dumbbells, power rack and cool-down mats. Animated figures are working out, and each station shows its real products and live prices with a Browse link. It is built in code with three.js, with no downloaded 3D models. Phones, browsers without 3D, and computers set to reduce motion get a lighter scroll story instead, which explains why it was shown. `/?3d=1` forces the 3D.
 - **Checkout the browser can't cheat.** Prices, the total and the Rs 199 charge are worked out in one database function (`place_order`). It locks the stock rows, checks stock, creates the order and lowers stock in one transaction, so two shoppers can't buy the last item twice.
+- **Admin order handling.** Each order has a detail page for the admin with the customer's name, email and address, and every item with its weight, quantity and price. The admin can Accept or Reject an order, then mark it Shipped and Delivered. Rejecting puts the stock back in the same database step, and shoppers see the status in their order history. Only admins can do this, and the database checks it too (`admin_set_order_status`).
 - **Admin photo upload.** Admins upload a product photo (JPG, PNG or WebP, up to 3 MB) to Supabase Storage, or paste an image link. Only admins can write to the photo bucket.
 - **AI-made product photos.** All 28 photos were generated for this store (see below), so no copyrighted images are used.
 - **Security tests.** A script attacks the live database API as two throwaway shoppers (see "Security checks").
@@ -41,6 +42,7 @@ Run with `node --env-file=.env.local tests/security-tamper.mjs`. It signs up two
 | Insert an order with my own total, or edit my order's total or status | Blocked: Pass |
 | Change a product's price or stock, add a product, upload a product photo | Blocked: Pass |
 | Make myself admin by editing my profile role | Blocked: Pass |
+| Change an order's status or read customer emails through the admin database functions | Blocked: Pass |
 | Open /admin/products, /admin/orders, /admin/products/new by typing the URL | 404: Pass |
 | Type -5, 999 or 1.5 into the quantity box | Refused by the server: Pass |
 | Call checkout directly with more than the stock, or logged out | Blocked: Pass |

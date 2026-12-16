@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { requireUser } from "@/lib/auth";
+import { statusLabel } from "@/lib/orderStatus";
 import { formatRs } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Your orders — FitLocker" };
@@ -35,7 +36,7 @@ export default async function OrdersPage() {
                 <Link href={`/orders/${o.id}`} className="flex items-center justify-between gap-4 py-5 hover:bg-white/50">
                   <div>
                     <p className="font-semibold">Order #{o.id}</p>
-                    <p className="text-sm text-graphite/60">{date.format(new Date(o.created_at))} · {items} item{items === 1 ? "" : "s"} · {o.status}</p>
+                    <p className="text-sm text-graphite/60">{date.format(new Date(o.created_at))} · {items} item{items === 1 ? "" : "s"} · {statusLabel(o.status)}</p>
                   </div>
                   <p className="font-semibold">{formatRs(o.total)}</p>
                 </Link>

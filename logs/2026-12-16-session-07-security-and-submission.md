@@ -44,6 +44,21 @@ skipping every extra (the brief rewards going beyond the minimum).
 It is applied to Supabase, and all 21 API attacks are now blocked (PR 11). Then the must-dos: README,
 these logs, a secret scan and a click-through.
 
+## Prompt 11 (22:58)
+> Uh, I have processed the first and the second steps, and after that, everything looks good. But there is a one issue. After clicking on orders, it's not showing me complete details of the person and the order list, and there should be a option to accept or reject the order or status update.
+
+**Claude:** Planned an admin order detail page and a status flow (Placed, then Accept or Reject, then Shipped,
+then Delivered, with Reject putting the stock back) and waited for an ok. Pushed back on scope: no customer
+emails and no status history.
+
+## Prompt 12 (23:00)
+> ok
+
+**Claude:** Migration 0006 adds two admin-only database functions, one to change the status and one to read
+the customer's email. Built the detail page and the buttons. 13 of 14 checks passed with throwaway accounts (the 14th, Shipped to Delivered, failed only on screen timing; the database showed Delivered), which were
+then deleted. Shoppers calling the functions are refused, and an invalid jump (accepted to delivered) is
+refused. Rejecting restored the stock (8 back to 10), and the shopper sees "Rejected, refunded (demo)".
+
 ## What I decided vs what the AI did
 - Pankaj: cut the extras, approved the fixes and the must-do list.
 - Claude: wrote and ran the attack tests, found and fixed two real holes, and cleaned up its own test data.
