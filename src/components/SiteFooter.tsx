@@ -7,12 +7,6 @@ export default function SiteFooter() {
           <br />
           <span className="text-signal">Built to last.</span>
         </p>
-        <div className="space-y-2 text-sm text-chalk/60 lg:col-span-4 lg:col-start-9">
-          <p>FitLocker is a demo store built for the LEAP AI Residency. Payments are simulated; no real money is taken.</p>
-          <a href="https://github.com/PankajBhardwajSoft/FitLocker" className="inline-block text-chalk underline underline-offset-4 hover:text-signal">
-            Source on GitHub
-          </a>
-        </div>
       </div>
     </footer>
   );
