@@ -10,13 +10,6 @@ import { useTextTexture } from "./textures";
 // The grand entrance and the room around the four stations. All built from three.js shapes.
 
 const ROOM_H = 4.6;
-// Height of the gate's top at local x (0 at the hinge, 2 at the middle): an arch peaking at 3.9 m.
-const archH = (lx: number) => 3.0 + 0.9 * Math.sin((lx * Math.PI) / 4);
-
-function curve(points: [number, number][], z = 0) {
-  return new THREE.CatmullRomCurve3(points.map(([x, y]) => new THREE.Vector3(x, y, z)));
-}
-
 // Splits text into lines that fit maxWidth.
 function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number) {
   const lines: string[] = [];
@@ -218,45 +211,20 @@ export function GrandRoom({ m }: { m: Mats }) {
   );
 }
 
-function Lantern({ m, position }: { m: Mats; position: [number, number, number] }) {
-  return (
-    <group position={position}>
-      <mesh material={m.wrought} position={[0, 0.05, 0]}>
-        <boxGeometry args={[0.34, 0.1, 0.34]} />
-      </mesh>
-      <mesh material={m.glow} position={[0, 0.33, 0]}>
-        <boxGeometry args={[0.22, 0.42, 0.22]} />
-      </mesh>
-      {[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([x, z], i) => (
-        <mesh key={i} material={m.wrought} position={[x * 0.12, 0.33, z * 0.12]}>
-          <boxGeometry args={[0.025, 0.46, 0.025]} />
-        </mesh>
-      ))}
-      <mesh material={m.wrought} position={[0, 0.64, 0]} rotation={[0, Math.PI / 4, 0]}>
-        <coneGeometry args={[0.24, 0.22, 4]} />
-      </mesh>
-      <mesh material={m.copper} position={[0, 0.8, 0]}>
-        <sphereGeometry args={[0.04, 12, 10]} />
-      </mesh>
-      <pointLight position={[0, 0.33, 0.3]} intensity={5} distance={9} decay={1.4} color="#ffcf8a" />
-    </group>
-  );
-}
-
 function Topiary({ m, x }: { m: Mats; x: number }) {
   return (
-    <group position={[x, 0, 1.9]}>
-      <mesh material={m.stone} position={[0, 0.3, 0]} castShadow>
-        <boxGeometry args={[0.6, 0.6, 0.6]} />
+    <group position={[x, 0, 1.4]}>
+      <mesh material={m.wrought} position={[0, 0.35, 0]} castShadow>
+        <cylinderGeometry args={[0.32, 0.26, 0.7, 24]} />
       </mesh>
-      <mesh material={m.copper} position={[0, 0.61, 0]}>
-        <boxGeometry args={[0.64, 0.03, 0.64]} />
+      <mesh material={m.copper} position={[0, 0.71, 0]}>
+        <torusGeometry args={[0.32, 0.015, 6, 32]} />
       </mesh>
-      <mesh position={[0, 1.05, 0]} castShadow>
-        <sphereGeometry args={[0.42, 24, 18]} />
+      <mesh position={[0, 1.1, 0]} castShadow>
+        <sphereGeometry args={[0.4, 24, 18]} />
         <meshStandardMaterial color="#1f3b2b" roughness={0.9} />
       </mesh>
-      <mesh position={[0, 1.6, 0]} castShadow>
+      <mesh position={[0, 1.62, 0]} castShadow>
         <sphereGeometry args={[0.26, 20, 14]} />
         <meshStandardMaterial color="#24432f" roughness={0.9} />
       </mesh>
@@ -264,102 +232,120 @@ function Topiary({ m, x }: { m: Mats; x: number }) {
   );
 }
 
+// Glass shop window with orange mullions, from x0 to x1.
+function ShopWindow({ m, x0, x1 }: { m: Mats; x0: number; x1: number }) {
+  const w = x1 - x0;
+  const cx = (x0 + x1) / 2;
+  const mullions = [x0, x0 + w / 2, x1];
+  return (
+    <group>
+      <mesh material={m.glass} position={[cx, 1.85, 0.02]}>
+        <planeGeometry args={[w, 3.3]} />
+      </mesh>
+      {mullions.map((x) => (
+        <mesh key={x} material={m.copper} position={[x, 1.85, 0.06]}>
+          <boxGeometry args={[0.06, 3.3, 0.08]} />
+        </mesh>
+      ))}
+      {[0.2, 3.5].map((y) => (
+        <mesh key={y} material={m.copper} position={[cx, y, 0.06]}>
+          <boxGeometry args={[w + 0.06, 0.06, 0.08]} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+// A modern gym shop front: black cladding, big glass windows, a lit canopy and sign.
 export function GrandFacade({ m }: { m: Mats }) {
   const sign = useTextTexture(1024, 256, (ctx, font) => {
     ctx.clearRect(0, 0, 1024, 256);
     ctx.textAlign = "center";
-    const g = ctx.createLinearGradient(0, 30, 0, 170);
-    g.addColorStop(0, "#ffb27a");
-    g.addColorStop(0.5, "#ff5a1f");
-    g.addColorStop(1, "#c23c0c");
-    ctx.fillStyle = g;
-    ctx.font = `900 150px ${font}`;
-    ctx.fillText("FITLOCKER", 512, 160);
-    ctx.fillStyle = "#e8e3d8";
-    ctx.font = `700 40px ${font}`;
-    ctx.fillText("H O M E   G Y M   ·   E S T .   2 0 2 6", 512, 230);
+    ctx.fillStyle = "#f4f1ea";
+    ctx.font = `900 170px ${font}`;
+    ctx.fillText("FITLOCKER", 512, 170);
+    ctx.fillStyle = "#ff5a1f";
+    ctx.fillRect(312, 200, 400, 10);
   });
-  const arch = useMemo(() => curve(Array.from({ length: 21 }, (_, i) => {
-    const x = -2 + i * 0.2;
-    return [x, archH(2 - Math.abs(x)) + 0.12] as [number, number];
-  }), 0.1), []);
+  const hours = useTextTexture(512, 256, (ctx, font) => {
+    ctx.clearRect(0, 0, 512, 256);
+    ctx.fillStyle = "#f4f1ea";
+    ctx.font = `800 54px ${font}`;
+    ctx.fillText("HOME GYM STORE", 10, 70);
+    ctx.fillStyle = "#ff5a1f";
+    ctx.font = `800 40px ${font}`;
+    ctx.fillText("WEIGHTS · MATS · MACHINES · BANDS", 10, 140);
+    ctx.fillStyle = "rgba(244,241,234,0.7)";
+    ctx.font = `700 34px ${font}`;
+    ctx.fillText("OPEN 24 / 7 ONLINE", 10, 205);
+  });
   return (
     <group>
-      {/* dark stone wall, taller for the arch */}
+      {/* black cladding around the windows and door */}
       {[-1, 1].map((d) => (
-        <mesh key={d} position={[d * 9.45, 3.2, 0]} material={m.darkWall}>
-          <boxGeometry args={[13.1, 6.4, 0.3]} />
-        </mesh>
-      ))}
-      <mesh position={[0, 5.35, 0]} material={m.darkWall}>
-        <boxGeometry args={[5.8, 2.1, 0.3]} />
-      </mesh>
-      {/* stone pillars with lanterns */}
-      {[-1, 1].map((d) => (
-        <group key={d} position={[d * 2.45, 0, 0.1]}>
-          <mesh material={m.stone} position={[0, 0.2, 0]} castShadow>
-            <boxGeometry args={[1.05, 0.4, 0.85]} />
+        <group key={d}>
+          <mesh position={[d * 11, 2.7, 0]} material={m.darkWall}>
+            <boxGeometry args={[10, 5.4, 0.3]} />
           </mesh>
-          <mesh material={m.stone} position={[0, 2.25, 0]} castShadow>
-            <boxGeometry args={[0.9, 3.7, 0.7]} />
+          <mesh position={[d * 2.2, 1.85, 0]} material={m.wrought}>
+            <boxGeometry args={[0.4, 3.7, 0.34]} />
           </mesh>
-          {[1.2, 2.25, 3.3].map((y) => (
-            <mesh key={y} material={m.copper} position={[0, y, 0.36]}>
-              <boxGeometry args={[0.7, 0.03, 0.02]} />
+          <mesh position={[d * 4.2, 0.1, 0]} material={m.darkWall}>
+            <boxGeometry args={[3.6, 0.2, 0.3]} />
+          </mesh>
+          <ShopWindow m={m} x0={d < 0 ? -6 : 2.4} x1={d < 0 ? -2.4 : 6} />
+          {/* vertical slats beside the windows */}
+          {Array.from({ length: 6 }, (_, i) => (
+            <mesh key={i} material={m.wrought} position={[d * (6.25 + i * 0.22), 2.4, 0.2]}>
+              <boxGeometry args={[0.1, 4.8, 0.12]} />
             </mesh>
           ))}
-          <mesh material={m.stone} position={[0, 4.2, 0]}>
-            <boxGeometry args={[1.05, 0.2, 0.85]} />
-          </mesh>
-          <Lantern m={m} position={[0, 4.3, 0]} />
         </group>
       ))}
-      {/* orange arch over the gate and the stone beam above it */}
-      <mesh material={m.copper}>
-        <tubeGeometry args={[arch, 60, 0.06, 10, false]} />
+      <mesh position={[0, 4.55, 0]} material={m.darkWall}>
+        <boxGeometry args={[12, 1.7, 0.3]} />
       </mesh>
-      <mesh material={m.stone} position={[0, 4.45, 0.15]}>
-        <boxGeometry args={[6.6, 0.3, 0.8]} />
-      </mesh>
-      <mesh material={m.copper} position={[0, 4.62, 0.15]}>
-        <boxGeometry args={[6.6, 0.04, 0.82]} />
-      </mesh>
+      {/* canopy over the door with an orange light strip and downlights */}
+      <group position={[0, 3.85, 0.8]}>
+        <mesh material={m.wrought} castShadow>
+          <boxGeometry args={[6.2, 0.22, 1.6]} />
+        </mesh>
+        <mesh material={m.copper} position={[0, -0.02, 0.81]}>
+          <boxGeometry args={[6.2, 0.18, 0.02]} />
+        </mesh>
+        {[-2.2, -0.75, 0.75, 2.2].map((x) => (
+          <mesh key={x} material={m.glow} position={[x, -0.115, 0.2]} rotation={[Math.PI / 2, 0, 0]}>
+            <circleGeometry args={[0.09, 20]} />
+          </mesh>
+        ))}
+        <pointLight position={[0, -0.4, 0.4]} intensity={8} distance={8} decay={1.4} color="#ffd9a8" />
+      </group>
       {sign && (
-        <mesh position={[0, 5.4, 0.16]}>
-          <planeGeometry args={[4.8, 1.2]} />
-          <meshStandardMaterial map={sign} transparent emissive="#ffffff" emissiveMap={sign} emissiveIntensity={0.45} roughness={0.4} metalness={0.3} />
+        <mesh position={[0, 4.75, 0.17]}>
+          <planeGeometry args={[5.2, 1.3]} />
+          <meshStandardMaterial map={sign} transparent emissive="#ffffff" emissiveMap={sign} emissiveIntensity={0.6} />
         </mesh>
       )}
-      {/* wall sconces */}
-      {[-4.3, 4.3].map((x) => (
-        <mesh key={x} material={m.glow} position={[x, 2.9, 0.2]}>
-          <boxGeometry args={[0.14, 0.55, 0.1]} />
+      {hours && (
+        <mesh position={[-4.2, 2.3, 0.04]}>
+          <planeGeometry args={[2.4, 1.2]} />
+          <meshBasicMaterial map={hours} transparent toneMapped={false} />
         </mesh>
-      ))}
-      {/* steps, red carpet and planters */}
-      <mesh material={m.stone} position={[0, 0.06, 0.6]} receiveShadow>
-        <boxGeometry args={[6.4, 0.12, 0.6]} />
+      )}
+      {/* entrance mat, then a dark runner out to the street */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.006, 0.9]} receiveShadow>
+        <planeGeometry args={[3.4, 1.4]} />
+        <meshStandardMaterial color="#121314" roughness={1} />
       </mesh>
-      <mesh material={m.stone} position={[0, 0.03, 1.2]} receiveShadow>
-        <boxGeometry args={[7.2, 0.06, 0.6]} />
-      </mesh>
-      <mesh material={m.carpet} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.125, 0.6]}>
-        <planeGeometry args={[1.7, 0.6]} />
-      </mesh>
-      <mesh material={m.carpet} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.065, 1.2]}>
-        <planeGeometry args={[1.7, 0.6]} />
+      <mesh material={m.copper} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.007, 1.58]}>
+        <planeGeometry args={[3.4, 0.04]} />
       </mesh>
       <mesh material={m.carpet} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, 6]} receiveShadow>
-        <planeGeometry args={[1.7, 9.4]} />
+        <planeGeometry args={[1.7, 8.2]} />
       </mesh>
-      {[-0.87, 0.87].map((x) => (
-        <mesh key={x} material={m.copper} rotation={[-Math.PI / 2, 0, 0]} position={[x, 0.005, 6]}>
-          <planeGeometry args={[0.05, 9.4]} />
-        </mesh>
-      ))}
-      <Topiary m={m} x={-3.6} />
-      <Topiary m={m} x={3.6} />
-      {/* paving outside */}
+      <Topiary m={m} x={-3.1} />
+      <Topiary m={m} x={3.1} />
+      {/* pavement */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 12]} receiveShadow>
         <planeGeometry args={[60, 24]} />
         <meshStandardMaterial color="#2e2d2b" roughness={0.85} />
@@ -368,103 +354,60 @@ export function GrandFacade({ m }: { m: Mats }) {
   );
 }
 
+// One of two glass doors that swing inwards as you scroll.
 export function GrandGate({ m, side, angleRef }: { m: Mats; side: "left" | "right"; angleRef: React.RefObject<number> }) {
   const g = useRef<THREE.Group>(null);
-  const crest = useTextTexture(512, 512, (ctx, font) => {
-    ctx.fillStyle = "#1d1f20";
-    ctx.beginPath();
-    ctx.arc(256, 256, 256, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "#ff5a1f";
-    ctx.lineWidth = 14;
-    ctx.beginPath();
-    ctx.arc(256, 256, 226, 0, Math.PI * 2);
-    ctx.stroke();
-    // laurel leaves round the lower half
-    ctx.fillStyle = "#ff7a45";
-    for (const dir of [-1, 1]) {
-      for (let i = 0; i < 9; i++) {
-        const a = Math.PI / 2 + dir * (0.35 + i * 0.2);
-        const x = 256 + Math.cos(a) * 180;
-        const y = 256 + Math.sin(a) * 180;
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(a + (dir * Math.PI) / 2.6);
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 26, 10, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-    }
-    ctx.fillStyle = "#f4f1ea";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.font = `900 190px ${font}`;
-    ctx.fillText("FL", 256, 250);
+  const left = side === "left";
+  const decal = useTextTexture(512, 128, (ctx, font) => {
+    ctx.clearRect(0, 0, 512, 128);
+    ctx.fillStyle = "rgba(244,241,234,0.85)";
+    ctx.font = `900 84px ${font}`;
+    ctx.textAlign = left ? "right" : "left";
+    ctx.fillText(left ? "FIT" : "LOCKER", left ? 500 : 12, 96);
   });
   useFrame(() => {
-    if (g.current) g.current.rotation.y = (side === "left" ? 1 : -1) * angleRef.current;
+    if (g.current) g.current.rotation.y = (left ? 1 : -1) * angleRef.current;
   });
-  const bars = Array.from({ length: 7 }, (_, i) => 0.25 + i * 0.25);
-  const topRail = useMemo(() => curve(Array.from({ length: 11 }, (_, i) => {
-    const lx = 0.05 + i * 0.19;
-    return [lx, archH(lx) - 0.35] as [number, number];
-  })), []);
-  const left = side === "left";
+  // In this group x runs from the hinge (0) to the middle of the doorway (+-2).
+  const s = left ? 1 : -1;
   return (
     <group ref={g} position={[left ? -2 : 2, 0, 0]}>
-      {/* the right gate is the left one mirrored */}
-      <group scale={[left ? 1 : -1, 1, 1]}>
-        <mesh material={m.wrought} position={[0.05, 1.55, 0]} castShadow>
-          <boxGeometry args={[0.1, 3.1, 0.09]} />
+      <mesh material={m.glass} position={[s * 1, 1.65, 0]}>
+        <boxGeometry args={[1.96, 3.2, 0.02]} />
+      </mesh>
+      {/* slim orange frame */}
+      {[0.03, 1.97].map((x) => (
+        <mesh key={x} material={m.copper} position={[s * x, 1.65, 0]} castShadow>
+          <boxGeometry args={[0.05, 3.2, 0.06]} />
         </mesh>
-        <mesh material={m.wrought} position={[1.95, archH(1.95) / 2, 0]} castShadow>
-          <boxGeometry args={[0.1, archH(1.95), 0.09]} />
+      ))}
+      {[0.06, 3.24].map((y) => (
+        <mesh key={y} material={m.copper} position={[s * 1, y, 0]} castShadow>
+          <boxGeometry args={[1.96, y < 1 ? 0.12 : 0.05, 0.06]} />
         </mesh>
-        {[0.12, 0.95, 1.12].map((y) => (
-          <mesh key={y} material={y === 0.12 ? m.wrought : m.copper} position={[1, y, 0]} castShadow>
-            <boxGeometry args={[1.95, 0.06, 0.07]} />
-          </mesh>
-        ))}
+      ))}
+      {/* frosted band with half the name on each door */}
+      <mesh position={[s * 1, 1.45, 0.015]}>
+        <planeGeometry args={[1.9, 0.42]} />
+        <meshStandardMaterial color="#e8eef0" transparent opacity={0.35} roughness={0.6} />
+      </mesh>
+      {decal && (
+        <mesh position={[s * 1, 1.45, 0.02]}>
+          <planeGeometry args={[1.9, 0.475]} />
+          <meshBasicMaterial map={decal} transparent toneMapped={false} />
+        </mesh>
+      )}
+      {/* long pull handle near the middle */}
+      <group position={[s * 1.75, 1.35, 0.09]}>
         <mesh material={m.copper}>
-          <tubeGeometry args={[topRail, 30, 0.03, 8, false]} />
+          <cylinderGeometry args={[0.022, 0.022, 1.3, 14]} />
         </mesh>
-        {bars.map((lx) => {
-          const h = archH(lx);
-          return (
-            <group key={lx}>
-              <mesh material={m.wrought} position={[lx, h / 2, 0]} castShadow>
-                <cylinderGeometry args={[0.022, 0.022, h, 10]} />
-              </mesh>
-              {/* spear tip */}
-              <mesh material={m.copper} position={[lx, h + 0.08, 0]}>
-                <coneGeometry args={[0.05, 0.18, 8]} />
-              </mesh>
-              <mesh material={m.copper} position={[lx, 1.6, 0]} rotation={[Math.PI / 2, 0, 0]}>
-                <torusGeometry args={[0.035, 0.012, 6, 16]} />
-              </mesh>
-            </group>
-          );
-        })}
-        {/* scrollwork in the lower panel */}
-        {bars.slice(0, -1).map((lx, i) => (
-          <mesh key={lx} material={m.copper} position={[lx + 0.125, 0.53, 0]} rotation={[0, 0, i % 2 ? Math.PI * 0.2 : Math.PI * 1.2]}>
-            <torusGeometry args={[0.09, 0.011, 6, 24, Math.PI * 1.5]} />
+        {[-0.5, 0.5].map((y) => (
+          <mesh key={y} material={m.copper} position={[0, y, -0.045]} rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.012, 0.012, 0.09, 8]} />
           </mesh>
         ))}
       </group>
-      {/* half of the round crest; it splits as the gates open */}
-      {crest && (
-        <group position={[left ? 2 : -2, 2.1, 0.06]}>
-          <mesh>
-            <circleGeometry args={[0.45, 48, left ? Math.PI / 2 : -Math.PI / 2, Math.PI]} />
-            <meshStandardMaterial map={crest} side={THREE.DoubleSide} roughness={0.5} metalness={0.2} />
-          </mesh>
-          <mesh material={m.copper} position={[0, 0, 0.01]}>
-            <ringGeometry args={[0.45, 0.5, 48, 1, left ? Math.PI / 2 : -Math.PI / 2, Math.PI]} />
-          </mesh>
-        </group>
-      )}
     </group>
   );
 }

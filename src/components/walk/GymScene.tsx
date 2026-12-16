@@ -34,6 +34,7 @@ function makeMats() {
     mirror: std({ color: "#b9c0c6", metalness: 1, roughness: 0.04 }),
     carpet: std({ color: "#5e1512", roughness: 1 }),
     glow: new THREE.MeshBasicMaterial({ color: "#ffd9a8" }),
+    glass: new THREE.MeshPhysicalMaterial({ color: "#cfe3ea", metalness: 0, roughness: 0.04, transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide }),
   };
 }
 
