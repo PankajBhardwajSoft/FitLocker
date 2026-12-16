@@ -58,7 +58,7 @@ export default async function ProductPage({ params }: PageProps<"/shop/[slug]">)
             <span className="font-semibold">{product.material}</span>
           </p>
           <div className="mt-8">
-            <VariantPicker variants={product.product_variants} />
+            <VariantPicker variants={product.product_variants} back={`/shop/${product.slug}`} />
           </div>
         </div>
       </div>

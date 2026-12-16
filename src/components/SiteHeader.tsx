@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import UserNav from "@/components/UserNav";
 
-// Log in and Cart are placeholders until the accounts and cart steps wire them up.
 export default function SiteHeader() {
   return (
     <header className="sticky top-0 z-30 border-b border-graphite/10 bg-chalk/85 backdrop-blur-md">
@@ -27,15 +28,9 @@ export default function SiteHeader() {
           />
         </form>
 
-        <div className="ml-auto flex items-center gap-4 text-sm font-medium md:ml-0">
-          <span aria-disabled="true" className="text-graphite/60" title="Accounts arrive in the next step">
-            Log in
-          </span>
-          <span aria-disabled="true" className="flex items-center gap-2" title="Cart arrives with accounts">
-            Cart
-            <span className="grid h-5 min-w-5 place-items-center rounded-full bg-graphite px-1 text-[11px] font-bold text-chalk">0</span>
-          </span>
-        </div>
+        <Suspense fallback={<div className="ml-auto h-5 w-28 md:ml-0" aria-hidden />}>
+          <UserNav />
+        </Suspense>
       </div>
     </header>
   );

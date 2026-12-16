@@ -1,15 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { useActionState, useState } from "react";
+import { addToCart, type CartState } from "@/app/cart/actions";
 import { formatRs, formatWeight, HEAVY_DELIVERY, HEAVY_KG } from "@/lib/format";
 import type { Variant } from "@/lib/types";
 
-export default function VariantPicker({ variants }: { variants: Variant[] }) {
+export default function VariantPicker({ variants, back }: { variants: Variant[]; back: string }) {
   const firstInStock = variants.find((v) => v.stock > 0) ?? variants[0];
   const [selectedId, setSelectedId] = useState(firstInStock.id);
   const v = variants.find((x) => x.id === selectedId) ?? firstInStock;
   const heavy = Number(v.weight_kg) > HEAVY_KG;
   const showPicker = variants.length > 1;
+  const [state, action, pending] = useActionState<CartState, FormData>(addToCart, {});
 
   return (
     <div>
@@ -64,14 +67,36 @@ export default function VariantPicker({ variants }: { variants: Variant[] }) {
           : "Free delivery on this item."}
       </p>
 
-      <button
-        type="button"
-        disabled
-        title="Cart arrives with accounts in the next step"
-        className="mt-6 w-full bg-graphite py-4 text-sm font-semibold uppercase tracking-widest text-chalk disabled:cursor-not-allowed disabled:opacity-40"
-      >
-        {v.stock === 0 ? "Out of stock" : "Add to cart (coming next)"}
-      </button>
+      <form action={action} className="mt-6 flex gap-3">
+        <input type="hidden" name="variant_id" value={v.id} />
+        <input type="hidden" name="back" value={back} />
+        <label className="sr-only" htmlFor="qty">Quantity</label>
+        <input
+          id="qty"
+          name="quantity"
+          type="number"
+          min={1}
+          max={Math.max(1, Math.min(20, v.stock))}
+          defaultValue={1}
+          key={v.id}
+          disabled={v.stock === 0}
+          className="w-20 border-2 border-graphite/15 bg-white px-3 text-center font-semibold"
+        />
+        <button
+          disabled={v.stock === 0 || pending}
+          className="flex-1 bg-graphite py-4 text-sm font-semibold uppercase tracking-widest text-chalk hover:bg-iron disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          {v.stock === 0 ? "Out of stock" : pending ? "Adding…" : `Add ${v.label} to cart`}
+        </button>
+      </form>
+      <div aria-live="polite" className="mt-3 min-h-5 text-sm">
+        {state.error && <p className="font-semibold text-signal">{state.error}</p>}
+        {state.added && !state.error && (
+          <p>
+            Added to your cart. <Link href="/cart" className="font-semibold underline">View cart</Link>
+          </p>
+        )}
+      </div>
     </div>
   );
 }
