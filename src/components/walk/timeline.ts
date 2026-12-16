@@ -24,20 +24,24 @@ export const STATION: { pos: V3; rot: number }[] = [
   { pos: [3.4, 0, -21], rot: -Math.PI / 2 - 0.15 },
 ];
 
+// Camera at each stop: eye level, 3.6 m in from the station and a little nearer the gate,
+// looking past it so the equipment sits on one side of the screen and the panel on the other.
+function stationView(i: number, back: number): { pos: V3; look: V3 } {
+  const [sx, , sz] = STATION[i].pos;
+  const w = Math.sign(sx);
+  return { pos: [sx - w * 3.7, 1.6, sz + 1.7 + back], look: [sx, i === 3 ? 1.15 : 1.45, sz - 0.9] };
+}
+
 // Camera path: each pair of keys around a stop is a slow drift while its panel is shown.
 export const KEYS: Key[] = [
-  { t: 0, pos: [-2.1, 1.7, 8.6], look: [-2.1, 1.95, 0] },
-  { t: DOORS[0], pos: [-1.8, 1.7, 8.2], look: [-1.8, 1.95, 0] },
-  { t: 0.14, pos: [0, 1.65, 3.4], look: [0, 1.5, -4] },
-  { t: 0.19, pos: [0, 1.7, -1.2], look: [-1.6, 1.2, -6] },
-  { t: DWELL[0][0], pos: [-0.4, 1.95, -3.2], look: [-3.5, 0.75, -6.4] },
-  { t: DWELL[0][1], pos: [-0.75, 1.85, -3.7], look: [-3.5, 0.75, -6.4] },
-  { t: DWELL[1][0], pos: [1.3, 1.55, -8.9], look: [3.8, 0.5, -11.3] },
-  { t: DWELL[1][1], pos: [1.6, 1.5, -9.4], look: [3.8, 0.5, -11.3] },
-  { t: DWELL[2][0], pos: [-0.2, 2.0, -12.7], look: [-3.6, 1.15, -16.3] },
-  { t: DWELL[2][1], pos: [-0.55, 1.9, -13.2], look: [-3.6, 1.15, -16.3] },
-  { t: DWELL[3][0], pos: [0.9, 1.95, -18.9], look: [3.4, 0.1, -21] },
-  { t: 1, pos: [1.6, 1.7, -19.7], look: [3.4, 0.1, -21] },
+  { t: 0, pos: [-2.1, 1.9, 9.6], look: [-2.1, 2.7, 0] },
+  { t: DOORS[0], pos: [-1.8, 1.85, 9.0], look: [-1.8, 2.6, 0] },
+  { t: 0.14, pos: [0, 1.65, 3.4], look: [0, 1.6, -4] },
+  { t: 0.19, pos: [0, 1.65, -0.8], look: [-1.2, 1.4, -6] },
+  ...DWELL.flatMap(([a, b], i) => [
+    { t: a, ...stationView(i, 0) },
+    { t: Math.min(b, 1), ...stationView(i, 0.45) },
+  ]),
 ];
 
 export const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
