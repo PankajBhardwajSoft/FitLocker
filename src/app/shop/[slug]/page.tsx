@@ -6,6 +6,7 @@ import type { Product } from "@/lib/types";
 import ProductImage from "@/components/ProductImage";
 import VariantPicker from "@/components/VariantPicker";
 import { youtubeId } from "@/lib/video";
+import Reviews from "@/components/Reviews";
 
 async function getProduct(slug: string) {
   const supabase = await createClient();
@@ -81,6 +82,8 @@ export default async function ProductPage({ params }: PageProps<"/shop/[slug]">)
           </div>
         </section>
       )}
+
+      <Reviews productId={product.id} productName={product.name} back={`/shop/${product.slug}`} />
     </div>
   );
 }
