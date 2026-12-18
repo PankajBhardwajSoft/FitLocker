@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { Product } from "@/lib/types";
 import ProductImage from "@/components/ProductImage";
 import VariantPicker from "@/components/VariantPicker";
+import { youtubeId } from "@/lib/video";
 
 async function getProduct(slug: string) {
   const supabase = await createClient();
@@ -28,6 +29,7 @@ export async function generateMetadata({ params }: PageProps<"/shop/[slug]">): P
 export default async function ProductPage({ params }: PageProps<"/shop/[slug]">) {
   const product = await getProduct((await params).slug);
   if (!product || product.product_variants.length === 0) notFound();
+  const videoId = youtubeId(product.video_url);
 
   return (
     <div className="mx-auto max-w-7xl px-5 py-10 lg:px-8">
@@ -62,6 +64,23 @@ export default async function ProductPage({ params }: PageProps<"/shop/[slug]">)
           </div>
         </div>
       </div>
+
+      {videoId && (
+        <section className="mt-14" aria-labelledby="video-heading">
+          <h2 id="video-heading" className="font-display text-3xl font-black uppercase">Workout video</h2>
+          <div className="mt-4 aspect-video max-w-4xl overflow-hidden bg-graphite">
+            <iframe
+              src={`https://www.youtube-nocookie.com/embed/${videoId}`}
+              title={`Workout video for ${product.name}`}
+              loading="lazy"
+              allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allowFullScreen
+              className="h-full w-full"
+            />
+          </div>
+        </section>
+      )}
     </div>
   );
 }

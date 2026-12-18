@@ -12,6 +12,7 @@ export type ProductFormData = {
   description: string;
   is_active: boolean;
   image_url: string | null;
+  video_url: string | null;
   variants: { id: number; label: string; weight_kg: number; price: number; stock: number }[];
 };
 
@@ -120,6 +121,11 @@ export default function ProductForm({ initial, categories }: { initial: ProductF
           <input name="image_link" type="text" inputMode="url" defaultValue={initial.image_url ?? ""} placeholder="https://…" className={field} />
         </label>
         <p className="text-xs text-graphite/50">An uploaded file is used instead of the link. Clear the link and upload nothing to remove the photo.</p>
+        <label className="block pt-4 text-sm font-medium">
+          Workout video <span className="font-normal text-graphite/50">(optional YouTube link)</span>
+          <input name="video_url" type="text" inputMode="url" maxLength={200} defaultValue={initial.video_url ?? ""} placeholder="https://www.youtube.com/watch?v=…" className={field} />
+        </label>
+        <p className="text-xs text-graphite/50">Shown on the product page. Leave empty for no video.</p>
       </div>
 
       <div className="lg:col-span-12">

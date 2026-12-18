@@ -12,7 +12,7 @@ export default async function NewProduct() {
       <h1 className="mb-8 font-display text-6xl font-black uppercase leading-[0.9]">Add product</h1>
       <ProductForm
         categories={categories ?? []}
-        initial={{ name: "", category_id: "", material: "", description: "", is_active: true, image_url: null, variants: [] }}
+        initial={{ name: "", category_id: "", material: "", description: "", is_active: true, image_url: null, video_url: null, variants: [] }}
       />
     </div>
   );
