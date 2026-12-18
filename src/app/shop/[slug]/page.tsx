@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { Product } from "@/lib/types";
 import ProductImage from "@/components/ProductImage";
 import VariantPicker from "@/components/VariantPicker";
+import Reviews from "@/components/Reviews";
 
 async function getProduct(slug: string) {
   const supabase = await createClient();
@@ -62,6 +63,8 @@ export default async function ProductPage({ params }: PageProps<"/shop/[slug]">)
           </div>
         </div>
       </div>
+
+      <Reviews productId={product.id} back={`/shop/${product.slug}`} />
     </div>
   );
 }
