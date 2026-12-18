@@ -16,6 +16,7 @@ export default function SiteHeader() {
           {["Weights", "Mats", "Machines", "Bands"].map((c) => (
             <Link key={c} href={`/shop?category=${c.toLowerCase()}`} className="hover:text-graphite">{c}</Link>
           ))}
+          <Link href="/gym-builder" className="hover:text-graphite">Gym builder</Link>
         </nav>
 
         <form action="/shop" role="search" className="ml-auto hidden flex-1 justify-end md:flex">
