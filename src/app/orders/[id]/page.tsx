@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { requireUser } from "@/lib/auth";
 import { statusLabel } from "@/lib/orderStatus";
 import { formatRs, formatWeight } from "@/lib/format";
+import BuyAgainButton from "@/components/BuyAgainButton";
 
 export const metadata: Metadata = { title: "Order — FitLocker" };
 
@@ -63,6 +64,10 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/or
           <div className="flex justify-between"><dt>Delivery</dt><dd>{order.delivery_charge ? formatRs(order.delivery_charge) : "Free"}</dd></div>
           <div className="flex justify-between border-t border-graphite/10 pt-2 text-base font-bold"><dt>Total paid</dt><dd>{formatRs(order.total)}</dd></div>
         </dl>
+      </div>
+
+      <div className="mt-10">
+        <BuyAgainButton orderId={order.id} />
       </div>
     </div>
   );

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { requireUser } from "@/lib/auth";
 import { statusLabel } from "@/lib/orderStatus";
 import { formatRs } from "@/lib/format";
+import BuyAgainButton from "@/components/BuyAgainButton";
 
 export const metadata: Metadata = { title: "Your orders — FitLocker" };
 
@@ -32,14 +33,17 @@ export default async function OrdersPage() {
           {orders.map((o) => {
             const items = (o.order_items as { quantity: number }[]).reduce((s, i) => s + i.quantity, 0);
             return (
-              <li key={o.id}>
-                <Link href={`/orders/${o.id}`} className="flex items-center justify-between gap-4 py-5 hover:bg-white/50">
+              <li key={o.id} className="flex items-start gap-4">
+                <Link href={`/orders/${o.id}`} className="flex flex-1 items-center justify-between gap-4 py-5 hover:bg-white/50">
                   <div>
                     <p className="font-semibold">Order #{o.id}</p>
                     <p className="text-sm text-graphite/60">{date.format(new Date(o.created_at))} · {items} item{items === 1 ? "" : "s"} · {statusLabel(o.status)}</p>
                   </div>
                   <p className="font-semibold">{formatRs(o.total)}</p>
                 </Link>
+                <div className="max-w-56 py-5">
+                  <BuyAgainButton orderId={o.id} compact />
+                </div>
               </li>
             );
           })}

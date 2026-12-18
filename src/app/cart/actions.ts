@@ -82,3 +82,66 @@ export async function removeItem(form: FormData) {
   await supabase.from("cart_items").delete().eq("id", id);
   revalidatePath("/", "layout");
 }
+
+export type BuyAgainState = { error?: string; added?: number; skipped?: string[]; at?: number };
+
+type PastItem = {
+  variant_id: number | null;
+  product_name: string;
+  variant_label: string;
+  quantity: number;
+  variant: { stock: number; products: { is_active: boolean } | null } | null;
+};
+
+/** Add every item of one of the user's own past orders back to the cart.
+ *  Quantities and stock come from the database; items that are gone or out of stock are skipped. */
+export async function buyAgain(_prev: BuyAgainState, form: FormData): Promise<BuyAgainState> {
+  const orderId = toInt(form.get("order_id"));
+  if (!(orderId > 0)) return { error: "Order not found." };
+
+  const { supabase, user } = await getUser();
+  if (!user) redirect(`/login?next=${encodeURIComponent(`/orders/${orderId}`)}`);
+
+  // The user_id filter (plus RLS) means you can only re-buy your own orders.
+  const { data: order } = await supabase
+    .from("orders")
+    .select("id, order_items(variant_id, product_name, variant_label, quantity, variant:product_variants(stock, products(is_active)))")
+    .eq("id", orderId)
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (!order) return { error: "Order not found." };
+  const items = order.order_items as unknown as PastItem[];
+
+  const { data: cart } = await supabase.from("cart_items").select("id, variant_id, quantity").eq("user_id", user.id);
+  const inCart = new Map((cart ?? []).map((c) => [c.variant_id as number, c as { id: number; quantity: number }]));
+
+  let added = 0;
+  const skipped: string[] = [];
+  for (const i of items) {
+    const name = `${i.product_name} (${i.variant_label})`;
+    if (!i.variant_id || !i.variant || !i.variant.products?.is_active) {
+      skipped.push(`${name}: no longer sold`);
+      continue;
+    }
+    const existing = inCart.get(i.variant_id);
+    const have = existing?.quantity ?? 0;
+    const room = Math.min(i.variant.stock, MAX_QTY) - have;
+    if (room <= 0) {
+      skipped.push(i.variant.stock === 0 ? `${name}: out of stock` : `${name}: your cart already has all we can sell`);
+      continue;
+    }
+    const qty = Math.min(i.quantity, room);
+    const { error } = existing
+      ? await supabase.from("cart_items").update({ quantity: have + qty }).eq("id", existing.id)
+      : await supabase.from("cart_items").insert({ user_id: user.id, variant_id: i.variant_id, quantity: qty });
+    if (error) {
+      skipped.push(`${name}: could not be added`);
+      continue;
+    }
+    added += qty;
+    if (qty < i.quantity) skipped.push(`${name}: only ${qty} of ${i.quantity} added (stock is low)`);
+  }
+
+  revalidatePath("/", "layout");
+  return { added, skipped, at: Date.now() };
+}
