@@ -15,6 +15,7 @@ Online store for home and gym fitness equipment. LEAP AI Residency, Evaluation 1
 - **Admin photo upload.** Admins upload a product photo (JPG, PNG or WebP, up to 3 MB) to Supabase Storage, or paste an image link. Only admins can write to the photo bucket.
 - **AI-made product photos.** All 28 photos were generated for this store (see below), so no copyrighted images are used.
 - **Security tests.** A script attacks the live database API as two throwaway shoppers (see "Security checks").
+- **Extras built but not merged (my choice).** Buy again, workout videos, Use my location, buyer-only reviews, an AI review summary and an AI home gym builder were built and tested in PRs 16–21 on 18 Dec, then left unmerged so the submitted site stays the tested core. The branches are kept. See [session 10](logs/2026-12-18-session-10-extras-built-not-merged.md).
 
 ## Test list
 Rows 2, 3 (filters), 4, 6, 7, 8 and 9 were re-checked on the live URL on 16 Dec at about 22:25 IST, in a fresh browser with no cookies and as a new shopper. All 21 of those checks passed. The other rows were checked when their features were built (PRs 6 and 7).
@@ -23,7 +24,7 @@ Rows 2, 3 (filters), 4, 6, 7, 8 and 9 were re-checked on the live URL on 16 Dec 
 |---|----------------|--------|
 | 1 | Sign up, log out, log back in; wrong password shows an error | Pass |
 | 2 | Logged-out visitor opening /cart, /checkout or /orders is sent to /login | Pass |
-| 3 | Shop lists all 28 products from the database; search and category/price filters narrow the list | Pass |
+| 3 | Shop lists all 29 products from the database; search and category/price filters narrow the list | Pass |
 | 4 | Picking a weight changes the price (Hex dumbbell 2 kg Rs 499 to 10 kg Rs 1,999) | Pass |
 | 5 | Cart is saved in the database per user (items stay across pages; another user sees an empty cart) | Pass |
 | 6 | A heavy item (25 kg bumper plate) adds Rs 199 delivery in the cart and at checkout | Pass |
