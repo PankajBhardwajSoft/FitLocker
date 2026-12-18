@@ -12,7 +12,7 @@ export default async function EditProduct({ params }: PageProps<"/admin/products
   const [{ data: product }, { data: categories }] = await Promise.all([
     supabase
       .from("products")
-      .select("id, name, category_id, material, description, is_active, image_url, product_variants(id, label, weight_kg, price, stock)")
+      .select("id, name, category_id, material, description, is_active, image_url, video_url, product_variants(id, label, weight_kg, price, stock)")
       .eq("id", id)
       .order("price", { referencedTable: "product_variants" })
       .maybeSingle(),

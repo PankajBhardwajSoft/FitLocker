@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { adminOrNull } from "@/lib/admin";
+import { youtubeId } from "@/lib/video";
 
 export type ProductFormState = { error?: string };
 
@@ -61,6 +62,7 @@ export async function saveProduct(_prev: ProductFormState, form: FormData): Prom
   const isActive = form.get("is_active") === "on";
   const link = String(form.get("image_link") ?? "").trim();
   const file = form.get("image_file");
+  const videoRaw = String(form.get("video_url") ?? "").trim();
 
   if (name.length < 2 || name.length > 80) return { error: "Name must be 2 to 80 characters." };
   if (!material || material.length > 80) return { error: "Material is required (up to 80 characters)." };
@@ -68,6 +70,8 @@ export async function saveProduct(_prev: ProductFormState, form: FormData): Prom
   if (link && !/^https:\/\/\S+$/i.test(link) && !/^\/products\/[a-z0-9-]+\.(webp|png|jpe?g)$/.test(link)) {
     return { error: "The image link must start with https://" };
   }
+  const videoId = videoRaw ? youtubeId(videoRaw) : null;
+  if (videoRaw && !videoId) return { error: "The video link must be a YouTube video link (youtube.com/watch?v=… or youtu.be/…)." };
   const variants = parseVariants(String(form.get("variants") ?? ""));
   if (typeof variants === "string") return { error: variants };
 
@@ -103,7 +107,7 @@ export async function saveProduct(_prev: ProductFormState, form: FormData): Prom
     imageUrl = supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
   }
 
-  const fields = { name, material, description, category_id: categoryId, is_active: isActive, image_url: imageUrl };
+  const fields = { name, material, description, category_id: categoryId, is_active: isActive, image_url: imageUrl, video_url: videoId ? `https://www.youtube.com/watch?v=${videoId}` : null };
   let productId = id;
   if (id) {
     const { error } = await supabase.from("products").update(fields).eq("id", id);
