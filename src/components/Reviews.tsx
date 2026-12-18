@@ -1,6 +1,9 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { getUser } from "@/lib/auth";
 import ReviewForm from "@/components/ReviewForm";
+import ReviewSummaryBox from "@/components/ReviewSummaryBox";
+import { SUMMARY_MIN_REVIEWS } from "@/lib/reviewSummary";
 
 type Row = { id: number; rating: number; body: string; created_at: string; author: string; mine: boolean };
 
@@ -15,11 +18,11 @@ function Stars({ value }: { value: number }) {
   );
 }
 
-export default async function Reviews({ productId, back }: { productId: number; back: string }) {
+export default async function Reviews({ productId, productName, back }: { productId: number; productName: string; back: string }) {
   const { supabase, user } = await getUser();
   const [{ data: list }, { data: all }, bought] = await Promise.all([
     supabase.rpc("product_reviews", { p_product: productId }),
-    supabase.from("reviews").select("rating").eq("product_id", productId),
+    supabase.from("reviews").select("rating, body").eq("product_id", productId).order("id"),
     user ? supabase.rpc("has_bought", { p_product: productId }).then((r) => r.data === true) : Promise.resolve(false),
   ]);
   const reviews = (list ?? []) as Row[];
@@ -41,6 +44,12 @@ export default async function Reviews({ productId, back }: { productId: number; 
           <span className="text-graphite/60">No reviews yet.</span>
         )}
       </p>
+
+      {count >= SUMMARY_MIN_REVIEWS && (
+        <Suspense fallback={<p className="mt-6 text-sm text-graphite/50">Summarising reviews…</p>}>
+          <ReviewSummaryBox productName={productName} reviews={(all ?? []).map((r) => ({ rating: r.rating as number, body: (r.body as string) ?? "" }))} />
+        </Suspense>
+      )}
 
       <div className="mt-6 grid gap-10 lg:grid-cols-12">
         <ul className="space-y-5 lg:col-span-7">

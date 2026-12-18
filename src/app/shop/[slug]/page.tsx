@@ -64,7 +64,7 @@ export default async function ProductPage({ params }: PageProps<"/shop/[slug]">)
         </div>
       </div>
 
-      <Reviews productId={product.id} back={`/shop/${product.slug}`} />
+      <Reviews productId={product.id} productName={product.name} back={`/shop/${product.slug}`} />
     </div>
   );
 }
